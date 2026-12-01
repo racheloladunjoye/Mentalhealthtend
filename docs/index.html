@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tend — a calmer relationship with your own mind</title>
+<meta name="description" content="Tend is a private wellbeing companion for adults: check-ins, a journal, practical tools, honest insights and an AI companion with clear boundaries.">
+<meta property="og:title" content="Tend">
+<meta property="og:description" content="A calmer relationship with your own mind. Check in, write it down, talk it through and find what genuinely helps.">
+<meta name="theme-color" content="#c9b6ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236a4fa3' d='M16 4c7 3 10 9 8 16-2 5-6 8-8 8s-6-3-8-8C6 13 9 7 16 4z'/%3E%3C/svg%3E">
+<style>
+/* Layout: one calm column of sections, alternating paper and lavender bands; the hero pairs the thesis with the app's own landscape. */
+:root {
+  --paper: #f8f5fc; --surface: #fffdff; --band: #efe8f7; --ink: #2b2438; --ink-2: #4a4257; --muted: #6b6378; --line: #e4dbef;
+  --plum: #6a4fa3; --plum-strong: #523a86; --pastel: #c9b6ef; --pastel-strong: #b9a1e8; --on-pastel: #2a1f40;
+  --peach: #f5e3d8; --peach-ink: #a85a3c;
+  --art-sky: #f2ecfa; --art-eve: #e4d9f6; --art-sun: #f6d6c5; --art-halo: #f6d6c5; --art-h1: #e6dcf6; --art-h2: #d4c4f0;
+  --art-h3: #bea8e6; --art-h4: #a68cd8; --art-ink: #6a4fa3; --art-leaf: #bcd4c7; --art-moon: #fbf3e8; --art-star: #8c74c4; --art-water: #fbf8ff;
+  --shadow: 0 1px 2px rgba(43,36,56,.05), 0 14px 36px -18px rgba(43,36,56,.22);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17141d; --surface: #1f1b27; --band: #221c2e; --ink: #ede8f4; --ink-2: #cbc4d6; --muted: #a8a0b5; --line: #352e40;
+    --plum: #c7b3f2; --plum-strong: #d9cbf7; --pastel: #c7b3f2; --pastel-strong: #d9cbf7; --on-pastel: #211735;
+    --peach: #3a2a23; --peach-ink: #e9b096;
+    --art-sky: #231d2f; --art-eve: #1d1828; --art-sun: #d9a48b; --art-halo: #d9a48b; --art-h1: #2d2541; --art-h2: #392e53;
+    --art-h3: #483a66; --art-h4: #5a4879; --art-ink: #c7b3f2; --art-leaf: #5d7d70; --art-moon: #efe3cf; --art-star: #c7b3f2; --art-water: #6b5a8d;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 36px -18px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.15; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--plum); text-underline-offset: 3px; }
+a:hover { color: var(--plum-strong); }
+:focus-visible { outline: 3px solid var(--peach-ink); outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.band { background: var(--band); }
+section { padding-block: 88px; }
+.eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: 1.2rem; color: var(--ink-2); max-width: 34em; }
+.section-head { display: grid; gap: 12px; max-width: 40em; margin-bottom: 44px; }
+.section-head h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
+.section-head p { color: var(--ink-2); }
+
+/* nav */
+.nav { display: flex; justify-content: space-between; align-items: center; padding-block: 22px; }
+.logo { display: inline-flex; gap: 10px; align-items: center; font-family: var(--serif); font-size: 1.5rem; color: var(--ink); text-decoration: none; }
+.logo svg { width: 28px; height: 28px; }
+.nav-links { display: flex; gap: 22px; align-items: center; font-size: .95rem; }
+.nav-links a:not(.btn) { color: var(--ink-2); text-decoration: none; }
+.nav-links a:not(.btn):hover { color: var(--ink); }
+@media (max-width: 720px) { .nav-links a:not(.btn) { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 650; font-size: .98rem; text-decoration: none; border: 1px solid transparent; transition: transform .15s var(--ease), background .2s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--pastel); color: var(--on-pastel); }
+.btn-primary:hover { background: var(--pastel-strong); color: var(--on-pastel); }
+.btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
+.btn-ghost:hover { color: var(--ink); border-color: var(--plum); }
+.btn-sm { min-height: 40px; padding: 0 16px; font-size: .9rem; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding-block: 36px 96px; }
+.hero > div { min-width: 0; }
+.hero h1 { font-size: clamp(2.7rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.025em; margin: 14px 0 22px; }
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.fineprint { font-size: .86rem; color: var(--muted); margin-top: 18px; max-width: 36em; }
+.hero-art { position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 40px; overflow: hidden; background: var(--art-sky); box-shadow: var(--shadow); }
+.hero-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.float { position: absolute; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 14px 18px; box-shadow: var(--shadow); font-size: .9rem; line-height: 1.45; animation: drift 7s ease-in-out infinite; }
+.float strong { display: block; font-weight: 650; }
+.float .eyebrow { font-size: .66rem; margin-bottom: 2px; }
+.float .sub { color: var(--muted); font-size: .82rem; }
+.f1 { top: 10%; left: 7%; width: 62%; } .f2 { top: 41%; right: 6%; width: 58%; animation-delay: -2.3s; } .f3 { bottom: 9%; left: 11%; width: 68%; animation-delay: -4.6s; }
+@keyframes drift { 50% { transform: translateY(-8px); } }
+@media (max-width: 880px) { .hero { grid-template-columns: 1fr; gap: 40px; } .hero-art { max-width: 460px; } }
+@media (max-width: 420px) { .float { font-size: .8rem; padding: 10px 12px; } }
+
+/* the loop */
+.loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; counter-reset: step; }
+.step { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px 22px; display: grid; gap: 8px; align-content: start; }
+.step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--pastel); color: var(--on-pastel); font: 600 1rem var(--serif); margin-bottom: 6px; }
+.step h3 { font-size: 1.3rem; }
+.step p { color: var(--ink-2); font-size: .96rem; }
+.step:not(:last-child)::after { content: "→"; position: absolute; right: -15px; top: 42px; color: var(--plum); font-size: 1.1rem; z-index: 1; }
+@media (max-width: 900px) { .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step::after { display: none; } }
+@media (max-width: 520px) { .loop { grid-template-columns: 1fr; } }
+
+/* features */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.feature { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+.feature .art { height: 120px; display: block; }
+.feature .art svg { width: 100%; height: 100%; display: block; }
+.feature-body { padding: 20px 22px 24px; display: grid; gap: 8px; }
+.feature h3 { font-size: 1.25rem; }
+.feature p { color: var(--ink-2); font-size: .95rem; }
+@media (max-width: 900px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+
+/* spotlight */
+.spotlight { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.spotlight > div { min-width: 0; }
+.spot-points { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 14px; }
+.spot-points li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; color: var(--ink-2); }
+.spot-points li::before { content: ""; width: 10px; height: 10px; margin-top: 9px; border-radius: 50%; background: var(--pastel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pastel) 35%, transparent); }
+.demo-card { background: var(--surface); border-radius: 28px; padding: 30px; box-shadow: var(--shadow); display: grid; gap: 18px; }
+.demo-label { font-size: .75rem; color: var(--muted); }
+.compare { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px 0; }
+.pill-num { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font: 500 2rem var(--serif); }
+.pill-num.before { background: var(--peach); color: var(--ink); } .pill-num.after { background: var(--pastel); color: var(--on-pastel); }
+.compare .arrow { color: var(--muted); font-size: 1.4rem; }
+.helps { display: grid; gap: 14px; }
+.helps-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: .92rem; }
+.helps-row .badge { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; background: var(--pastel); color: var(--on-pastel); font-size: .7rem; font-weight: 700; vertical-align: 2px; }
+.helps-row .nums { color: var(--muted); font-variant-numeric: tabular-nums; }
+.track { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 999px; background: var(--band); }
+.track i { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--pastel); border: 1px solid var(--plum); }
+@media (max-width: 880px) { .spotlight { grid-template-columns: 1fr; gap: 36px; } }
+
+/* safety + privacy */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 32px; display: grid; gap: 18px; align-content: start; }
+.panel h3 { font-size: 1.6rem; }
+.layers { display: grid; gap: 14px; }
+.layer { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+.layer b { display: grid; place-items: center; min-width: 74px; padding: 4px 10px; border-radius: 999px; background: var(--band); color: var(--plum-strong); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+.layer p { color: var(--ink-2); font-size: .95rem; }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--ink-2); font-size: .97rem; }
+.checks svg { width: 20px; height: 20px; margin-top: 3px; color: var(--plum); }
+@media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+/* personality */
+.persona { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: center; }
+.persona > div { min-width: 0; }
+.constellation { border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; }
+.constellation svg { width: 100%; height: 100%; display: block; }
+.traits { display: grid; gap: 16px; margin-top: 24px; }
+.trait-name { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
+.trait-name span:last-child { color: var(--muted); font-size: .82rem; text-align: right; }
+.spectrum { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--band), var(--pastel)); margin-top: 8px; }
+.spectrum i { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 3px solid var(--plum); transform: translate(-50%, -50%); }
+@media (max-width: 880px) { .persona { grid-template-columns: 1fr; } }
+
+/* plans */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 900px; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 30px; display: grid; gap: 14px; align-content: start; }
+.plan.featured { border-color: var(--plum); box-shadow: inset 0 0 0 1px var(--plum); }
+.price { font: 500 2.4rem var(--serif); font-variant-numeric: tabular-nums; }
+.price small { font: 400 .9rem var(--sans); color: var(--muted); }
+.plan ul { margin: 0; padding-left: 1.1em; color: var(--ink-2); display: grid; gap: 6px; }
+.note { color: var(--muted); font-size: .88rem; margin-top: 22px; max-width: 46em; }
+@media (max-width: 680px) { .plans { grid-template-columns: 1fr; } }
+
+/* closing */
+.closing { text-align: center; display: grid; justify-items: center; gap: 18px; }
+.closing h2 { font-size: clamp(2rem, 4.4vw, 3.2rem); max-width: 16em; }
+.closing p { color: var(--ink-2); max-width: 36em; }
+footer { border-top: 1px solid var(--line); padding-block: 34px 44px; color: var(--muted); font-size: .88rem; }
+.foot { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
+.crisis { background: var(--peach); color: var(--ink); border-radius: 16px; padding: 14px 18px; margin-bottom: 26px; font-size: .92rem; }
+
+/* illustration classes (shared with the app) */
+.a-sky { fill: var(--art-sky); } .a-eve { fill: var(--art-eve); } .a-sun { fill: var(--art-sun); } .a-sun-halo { fill: var(--art-halo); opacity: .35; }
+.a-h1 { fill: var(--art-h1); } .a-h2 { fill: var(--art-h2); } .a-h3 { fill: var(--art-h3); } .a-h4 { fill: var(--art-h4); }
+.a-leaf { fill: var(--art-leaf); } .a-stem { fill: none; stroke: var(--art-ink); stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
+.a-moon { fill: var(--art-moon); } .a-star { fill: var(--art-star); }
+.a-water path { stroke: var(--art-water); stroke-width: 2.2; stroke-linecap: round; opacity: .9; }
+.a-ring circle { fill: none; stroke: var(--art-h3); stroke-width: 1.6; } .a-ring circle:nth-child(2) { stroke: var(--art-h2); } .a-ring circle:nth-child(1) { stroke: var(--art-h1); }
+.a-wave path { fill: none; stroke-width: 3; stroke-linecap: round; } .a-wave .w3 { stroke: var(--art-h3); } .a-wave .w2 { stroke: var(--art-h2); } .a-wave .w1 { stroke: var(--art-h1); }
+.a-blend { opacity: .85; mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { .a-blend { mix-blend-mode: screen; opacity: .7; } }
+.a-thread path { fill: none; stroke: var(--art-h3); stroke-width: 1.4; } .a-node { fill: var(--art-sun); stroke: var(--art-ink); stroke-width: 1.5; }
+.art { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .a-sun-halo { animation: halo 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes halo { 50% { transform: scale(1.06); opacity: .5; } }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="logo" href="#top" aria-label="Tend home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--plum)" d="M16 4c7 3 10 9 8 16-2 5-6 8-8 8s-6-3-8-8C6 13 9 7 16 4z"/><path d="M16 28V12" stroke="var(--peach-ink)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Tend</a>
+  <nav class="nav-links" aria-label="Page sections">
+    <a href="#how">How it works</a><a href="#features">Features</a><a href="#trust">Safety &amp; privacy</a><a href="#plans">Plans</a>
+    <a class="btn btn-primary btn-sm" href="https://github.com/racheloladunjoye/Mentalhealthtend">View on GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Wellbeing, connected</div>
+      <h1>A calmer relationship with your own mind.</h1>
+      <p class="lead">Tend brings check-ins, a private journal, practical tools and gentle AI support into one place, and learns what genuinely helps you.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://github.com/racheloladunjoye/Mentalhealthtend/blob/main/docs/PRD.md">Read the product plan</a>
+        <a class="btn btn-ghost" href="https://github.com/racheloladunjoye/Mentalhealthtend">See the code on GitHub</a>
+      </div>
+      <p class="fineprint">For adults 18+. Tend supports everyday wellbeing. It isn't a medical service and doesn't replace professional care.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg class="art " viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" width="400" height="400"/>
+  <circle class="a-sun" cx="286" cy="128" r="58"/>
+  <circle class="a-sun-halo" cx="286" cy="128" r="84"/>
+  <path class="a-h1" d="M0 246 C 70 206 132 212 204 238 S 332 222 400 196 V400 H0Z"/>
+  <path class="a-h2" d="M0 288 C 88 252 162 268 242 290 S 360 278 400 262 V400 H0Z"/>
+  <path class="a-h3" d="M0 330 C 82 304 170 318 252 334 S 362 324 400 314 V400 H0Z"/>
+  <path class="a-h4" d="M0 372 C 102 352 200 362 292 372 S 372 366 400 360 V400 H0Z"/>
+  <g class="a-water"><path d="M232 352h46"/><path d="M300 360h30"/><path d="M190 364h22"/></g>
+  <path class="a-stem" d="M58 400 C 60 344 68 304 90 262"/>
+  <path class="a-leaf" d="M62 352 q 1.7999999999999998 -13.1 -26 -20 q 13.8 25.1 26 20z"/><path class="a-leaf" d="M66 326 q 11.100000000000001 4.799999999999999 24 -18 q -25.500000000000004 6.000000000000002 -24 18z"/><path class="a-leaf" d="M74 298 q 3.299999999999999 -12.1 -22 -22 q 9.900000000000002 25.3 22 22z"/><path class="a-leaf" d="M84 276 q 11.0 3.0 20 -20 q -23.0 9.0 -20 20z"/>
+  <path class="a-stem" d="M104 400 C 104 368 110 346 124 326"/>
+  <path class="a-leaf" d="M106 372 q 8.899999999999999 4.199999999999999 20 -14 q -20.9 4.200000000000001 -20 14z"/><path class="a-leaf" d="M112 350 q 1.9999999999999996 -9.5 -18 -16 q 8.8 19.1 18 16z"/>
+</svg>
+      <div class="float f1"><div class="eyebrow">This morning</div><strong>Feeling okay, a bit stretched</strong><span class="sub">stress 6/10 · work, sleep</span></div>
+      <div class="float f2"><div class="eyebrow">Suggested · 3 min</div><strong>Box breathing</strong><span class="sub">This has helped you before.</span></div>
+      <div class="float f3"><div class="eyebrow">Pattern</div>On days you tagged “outdoors”, your mood tended to be higher.</div>
+    </div>
+  </div>
+
+  <section class="band" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">How it works</div>
+        <h2>Every small action adds to the picture.</h2>
+        <p>Most wellbeing apps do one thing and leave you to join the dots. In Tend, each part feeds the next, so the support gets more personal the more you use it.</p>
+      </div>
+      <div class="loop">
+        <div class="step"><h3>Check in</h3><p>Mood, feelings, stress and what's going on, in under a minute.</p></div>
+        <div class="step"><h3>Get a suggestion</h3><p>Today's check-in shapes what Tend offers, with the reason shown.</p></div>
+        <div class="step"><h3>Practise</h3><p>A two-minute exercise, a journal prompt or a conversation.</p></div>
+        <div class="step"><h3>See what helps</h3><p>Patterns and before-and-after ratings show what works for you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Inside Tend</div>
+        <h2>Practical tools, in one private space.</h2>
+      </div>
+      <div class="features">
+        <article class="feature"><div class="art"><svg class="art " viewBox="0 0 600 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" width="600" height="170"/>
+  <circle class="a-sun-halo" cx="468" cy="112" r="58"/><circle class="a-sun" cx="468" cy="112" r="36"/>
+  <path class="a-h1" d="M0 112 C 120 82 222 96 322 112 S 500 88 600 98 V170 H0Z"/>
+  <path class="a-h2" d="M0 132 C 140 112 262 126 382 138 S 540 120 600 126 V170 H0Z"/>
+  <path class="a-h3" d="M0 152 C 160 140 302 146 442 154 S 560 146 600 148 V170 H0Z"/>
+</svg></div><div class="feature-body"><h3>Daily check-in</h3><p>Rate your mood, name your feelings, note stress and what might be playing a part. Charts show weeks and months at a glance.</p></div></article>
+        <article class="feature"><div class="art"><svg class="art " viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <circle class="a-sun" cx="108" cy="30" r="14"/>
+  <path class="a-h1" d="M-60 70 H0 C 60 62 100 66 160 62 H220 V80 H-60Z"/>
+  <path class="a-stem" d="M72 80 C 72 62 70 48 76 30"/>
+  <path class="a-leaf" d="M72 62 q -0.5 -9.0 -20 -10 q 12.5 15.0 20 10z"/><path class="a-leaf" d="M72 50 q 7.799999999999999 3.8999999999999995 18 -12 q -18.6 3.3000000000000016 -18 12z"/><path class="a-leaf" d="M75 36 q 2.8999999999999995 -6.300000000000001 -10 -14 q 3.1000000000000005 14.700000000000001 10 14z"/>
+</svg></div><div class="feature-body"><h3>Private journal</h3><p>Free writing, guided prompts, gratitude, daily reflections and CBT-style thought records. Encrypted and searchable.</p></div></article>
+        <article class="feature"><div class="art"><svg class="art " viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <circle class="a-h2 a-blend" cx="68" cy="40" r="24"/><circle class="a-sun a-blend" cx="92" cy="40" r="24"/>
+</svg></div><div class="feature-body"><h3>AI companion</h3><p>Talk things through with a companion that listens first, says plainly that it's an AI, and only remembers what you choose.</p></div></article>
+        <article class="feature"><div class="art"><svg class="art " viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <g class="a-ring"><circle cx="80" cy="40" r="46"/><circle cx="80" cy="40" r="34"/><circle cx="80" cy="40" r="23"/></g>
+  <circle class="a-h3" cx="80" cy="40" r="12"/>
+</svg></div><div class="feature-body"><h3>Wellbeing toolkit</h3><p>Guided breathing, 5-4-3-2-1 grounding, a body scan, an evening wind-down, kinder self-talk and worry postponement.</p></div></article>
+        <article class="feature"><div class="art"><svg class="art " viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <path class="a-h1" d="M-60 66 H0 C 50 58 110 60 160 64 H220 V80 H-60Z"/>
+  <ellipse class="a-h4" cx="80" cy="64" rx="26" ry="9"/><ellipse class="a-h3" cx="80" cy="50" rx="19" ry="7.5"/>
+  <ellipse class="a-h2" cx="80" cy="38" rx="12" ry="6"/><ellipse class="a-sun" cx="80" cy="29" rx="6" ry="4"/>
+</svg></div><div class="feature-body"><h3>Goals &amp; programmes</h3><p>Small weekly goals that reset each Monday with no guilt, plus short guided programmes for stress, confidence and sleep.</p></div></article>
+        <article class="feature"><div class="art"><svg class="art " viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-eve" x="-60" width="280" height="80"/>
+  <circle class="a-moon" cx="104" cy="28" r="13"/><circle class="a-eve" cx="110" cy="24" r="11"/>
+  <g class="a-star"><circle cx="40" cy="18" r="1.4"/><circle cx="66" cy="34" r="1.1"/><circle cx="134" cy="46" r="1.3"/><circle cx="24" cy="40" r="1"/></g>
+  <path class="a-h2" d="M-60 60 H0 C 40 50 90 56 160 52 H220 V80 H-60Z"/><path class="a-h3" d="M-60 72 H0 C 60 64 110 70 160 68 H220 V80 H-60Z"/>
+</svg></div><div class="feature-body"><h3>Honest insights</h3><p>Weekly summaries and patterns such as “on poor-sleep days your mood tended to be lower”, always framed as patterns, never causes.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap spotlight">
+      <div>
+        <div class="eyebrow">What helps me</div>
+        <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);margin-top:12px">Find out which tools actually work for you.</h2>
+        <p class="lead" style="margin-top:16px">Before and after each exercise, Tend asks one quick question: how stressed do you feel, from 0 to 10? Over time it learns what eases your stress.</p>
+        <ul class="spot-points">
+          <li>Exercises that keep helping earn a “Works for you” badge.</li>
+          <li>On hard days, Tend suggests what has helped you before, and says why.</li>
+          <li>Ratings are always optional, and shown as how you felt in the moment.</li>
+        </ul>
+      </div>
+      <div class="demo-card" aria-label="Example of the What helps me results">
+        <div class="demo-label">Example results</div>
+        <div class="compare" aria-hidden="true"><span class="pill-num before">7</span><span class="arrow">→</span><span class="pill-num after">4</span></div>
+        <p style="text-align:center;color:var(--ink-2);font-size:.95rem">“Your stress went from 7 to 4, down 3.”</p>
+        <div class="helps">
+          <div class="helps-row"><span>Box breathing <span class="badge">Works for you</span></span><span class="nums">7.0 → 4.5</span><div class="track"><i style="left:45%;width:25%"></i></div></div>
+          <div class="helps-row"><span>Evening wind-down <span class="badge">Works for you</span></span><span class="nums">5.5 → 3.0</span><div class="track"><i style="left:30%;width:25%"></i></div></div>
+          <div class="helps-row"><span>Short body scan</span><span class="nums">5.5 → 5.0</span><div class="track"><i style="left:50%;width:5%"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap persona">
+      <div class="constellation" aria-hidden="true"><svg class="art " viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-eve" width="400" height="170"/>
+  <g class="a-star"><circle cx="40" cy="30" r="1.4"/><circle cx="350" cy="24" r="1.6"/><circle cx="372" cy="120" r="1.2"/><circle cx="24" cy="130" r="1.5"/><circle cx="300" cy="150" r="1.2"/></g>
+  <g class="a-thread"><path d="M200 30 L276 82 L248 140 L152 140 L124 82 Z"/><path d="M200 30 L248 140 M276 82 L152 140 M124 82 L248 140"/></g>
+  <circle class="a-node" cx="200" cy="30" r="8"/><circle class="a-node" cx="276" cy="82" r="10"/><circle class="a-node" cx="248" cy="140" r="7"/>
+  <circle class="a-node" cx="152" cy="140" r="9"/><circle class="a-node" cx="124" cy="82" r="6"/>
+</svg></div>
+      <div>
+        <div class="eyebrow">Know yourself</div>
+        <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);margin-top:12px">Your personality, as five spectrums.</h2>
+        <p class="lead" style="margin-top:16px">A five-minute Big Five questionnaire, the most researched personality model in psychology. No “types”, no good or bad ends, just where you tend to sit and what that means.</p>
+        <div class="traits" aria-label="Example personality results">
+          <div><div class="trait-name"><span>Openness</span><span>Grounded ↔ Curious</span></div><div class="spectrum"><i style="left:74%"></i></div></div>
+          <div><div class="trait-name"><span>Extraversion</span><span>Reserved ↔ Outgoing</span></div><div class="spectrum"><i style="left:38%"></i></div></div>
+          <div><div class="trait-name"><span>Emotional sensitivity</span><span>Steady ↔ Deeply feeling</span></div><div class="spectrum"><i style="left:63%"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="trust">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Safety &amp; privacy</div>
+        <h2>Built for the trust this deserves.</h2>
+        <p>Your inner life is not a product. Tend is designed around safety and privacy from the first line of code.</p>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Three layers of safety</h3>
+          <div class="layers">
+            <div class="layer"><b>Layer 1</b><p>Every message and journal entry is checked for signs of crisis before any AI is involved. If something is concerning, support lines for your country appear straight away.</p></div>
+            <div class="layer"><b>Layer 2</b><p>The AI companion has a clear crisis protocol. It never claims to be a therapist, never diagnoses and gently encourages real-world support.</p></div>
+            <div class="layer"><b>Layer 3</b><p>“Need help now?” is on every page, and the crisis page works without signing in.</p></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Our privacy promise</h3>
+          <ul class="checks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Journal entries, notes and conversations are encrypted before they&#x27;re stored.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We never sell your data, and never use your entries to train AI.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>No ad trackers, no third-party analytics.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Download or permanently delete everything, any time.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Only the five scores from the personality questionnaire are kept, never your answers.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Plans</div>
+        <h2>The essentials stay free.</h2>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <div class="eyebrow">Free</div><div class="price">£0</div>
+          <ul><li>Daily check-ins and 7-day insights</li><li>Full journal with guided prompts</li><li>Core wellbeing toolkit</li><li>15 companion messages a day</li><li>Personality questionnaire</li><li>Crisis support, always</li></ul>
+        </div>
+        <div class="plan featured">
+          <div class="eyebrow">Premium · planned</div><div class="price">£7.99 <small>/ month, indicative</small></div>
+          <ul><li>Up to 150 companion messages a day</li><li>Full-year insights and deeper patterns</li><li>All guided programmes</li><li>Unlimited goals</li></ul>
+        </div>
+      </div>
+      <p class="note">Tend is currently a working prototype, and paid plans aren't available yet. For universities and employers, organisation plans would only ever show anonymised, combined figures, never anyone's individual data.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap closing">
+      <h2>Take a minute to notice how you are.</h2>
+      <p>Tend is in early development. Explore the prototype, read the code, or get in touch to share feedback.</p>
+      <div class="hero-ctas" style="justify-content:center;margin-top:8px">
+        <a class="btn btn-primary" href="https://github.com/racheloladunjoye/Mentalhealthtend/blob/main/docs/PRD.md">Read the product plan</a>
+        <a class="btn btn-ghost" href="https://github.com/racheloladunjoye/Mentalhealthtend">See the code on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="crisis"><strong>If you need help now:</strong> in an emergency call 999 (UK). You can call Samaritans free, any time, on 116 123, or text SHOUT to 85258. Outside the UK, findahelpline.com lists free services near you.</div>
+    <div class="foot">
+      <span>© Tend · A prototype wellbeing app. Not a medical device or a replacement for professional care.</span>
+      <a href="https://github.com/racheloladunjoye/Mentalhealthtend">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
