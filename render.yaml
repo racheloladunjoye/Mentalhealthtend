@@ -7,8 +7,8 @@ services:
     name: tend
     runtime: python
     plan: free
-    buildCommand: pip install --only-binary=:all: -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    buildCommand: "pip install --only-binary=:all: -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'"
     healthCheckPath: /help
     envVars:
       - key: PYTHON_VERSION
