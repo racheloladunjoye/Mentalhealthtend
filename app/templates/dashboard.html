@@ -1,0 +1,129 @@
+{% extends "base.html" %}{% from "_macros.html" import icon, chart, mood_color %}{% from "_art.html" import art %}
+{% block title %}Today{% endblock %}
+{% block content %}
+{% set scene = 'morning' if greeting == 'Good morning' else 'afternoon' if greeting == 'Good afternoon' else 'evening' %}
+<header class="greet">
+  {{ art(scene) }}
+  <div class="greet-body">
+    <div class="eyebrow">{{ greeting }}</div>
+    <h1>{{ user.display_name }}, how are you, really?</h1>
+    <a href="/companion" class="btn btn-light btn-sm">{{ icon('companion') }} Talk it through</a>
+  </div>
+</header>
+
+{% if welcome %}<div class="alert">Welcome to Tend. Start with a quick check-in — everything else builds from there.</div>{% endif %}
+{% if request.query_params.get('saved') %}<div class="alert">Check-in saved. Thank you for taking a moment.</div>{% endif %}
+
+<div class="grid dash">
+  <div class="stack">
+    {% if not today_entry %}
+    <section class="card moss" aria-labelledby="ci-h">
+      <div class="eyebrow">Daily check-in</div>
+      <h2 id="ci-h">Take a minute to notice</h2>
+      <p class="muted">No right answers. It just helps Tend suggest what might help today.</p>
+      {% set next = '/dashboard' %}{% set compact = true %}{% include "_checkin.html" %}
+    </section>
+    {% else %}
+    <section class="card moss">
+      <div class="row between">
+        <div>
+          <div class="eyebrow">Today's check-in</div>
+          <h2>Feeling {{ content.MOOD_LABELS[today_entry.mood]|lower }}{% if today_entry.stress is not none %}, stress {{ today_entry.stress }}/10{% endif %}</h2>
+          {% set emos = today_entry.emotions|fromjson %}
+          {% if emos %}<p class="muted" style="margin:0">{{ emos|join(' · ') }}</p>{% endif %}
+        </div>
+        <a href="/mood" class="btn btn-light btn-sm">Check in again</a>
+      </div>
+      <hr class="divider" style="border-color:color-mix(in srgb,var(--moss) 18%,transparent)">
+      <div class="eyebrow">Last 14 days</div>
+      {{ chart(series) }}
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="rec-h">
+      <div class="card-head"><h2 id="rec-h">Suggested for you</h2><a class="card-link" href="/toolkit">All tools</a></div>
+      <div class="grid grid-2">
+        {% for r in recs %}
+        <a class="tile" href="{{ r.href }}">
+          <span class="meta"><span class="pill {{ 'clay' if r.kind == 'journal' else 'sun' if r.kind == 'companion' else '' }}">{{ r.category }}</span> {{ r.minutes }} min</span>
+          <strong>{{ r.title }}</strong>
+          <p>{{ r.why }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="j-h">
+      <div class="card-head"><h2 id="j-h">Journal</h2><a class="card-link" href="/journal/new">New entry</a></div>
+      {% if journal %}
+      <div class="stack" style="gap:10px">
+        {% for e in journal %}
+        <a class="entry-card" href="/journal/{{ e.id }}">
+          <span class="small muted">{{ e.created_at|nicedate }} · {{ content.JOURNAL_KINDS[e.kind][0] }}</span>
+          <h3>{{ (e.title_enc|decrypt) or (e.prompt or 'Untitled entry') }}</h3>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty"><div class="art-sm">{{ art('sprout') }}</div><h3>A private place to think</h3><p>Entries are encrypted and only visible to you.</p><a class="btn btn-ghost btn-sm" href="/journal/new?kind=prompt">Start with a prompt</a></div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="eyebrow">This week</div>
+      <div class="row between" style="align-items:flex-end">
+        <div class="stat"><b>{{ consistency }}<span class="muted" style="font-size:1rem">/7</span></b><span>days checked in</span></div>
+        <div class="week-dots" aria-hidden="true">{% for d in series[-7:] %}<i class="{{ 'on' if d.mood }}"></i>{% endfor %}</div>
+      </div>
+      {% if week.count %}<p class="small muted" style="margin:12px 0 0">Average mood {{ week.avg_mood }}/5{% if week.avg_stress is not none %} · stress {{ week.avg_stress }}/10{% endif %}</p>{% endif %}
+    </section>
+
+    {% if insight %}
+    <section class="card soft">
+      <div class="eyebrow">An observation</div>
+      <p class="serif" style="font-size:1.12rem;margin:0">{{ insight }}</p>
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="g-h">
+      <div class="card-head"><h2 id="g-h">Goals</h2><a class="card-link" href="/goals">Manage</a></div>
+      {% if goals %}
+      <ul class="list">
+        {% for g in goals[:4] %}
+        <li class="goal">
+          <form method="post" action="/goals/{{ g.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/dashboard">
+            <button class="tick {{ 'on' if g.done_today }}" aria-pressed="{{ 'true' if g.done_today else 'false' }}" aria-label="Mark “{{ g.title }}” done today">{{ icon('check') }}</button></form>
+          <div><div>{{ g.title }}</div><div class="bar" style="margin-top:6px"><i style="width:{{ g.pct }}%"></i></div></div>
+          <span class="small muted">{{ g.done_week }}/{{ g.weekly_target }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted small">Small, kind goals work best. <a href="/goals">Add one</a>.</p>
+      {% endif %}
+    </section>
+
+    {% for p, done in enrolments %}
+    <a class="tile" href="/programmes/{{ p.slug }}"><span class="meta"><span class="pill">Programme</span> {{ done|length }}/{{ p.days|length }} days</span><strong>{{ p.name }}</strong><div class="bar"><i style="width:{{ (100 * done|length / p.days|length)|round|int }}%"></i></div></a>
+    {% else %}
+    {% if suggested %}
+    <a class="tile" href="/programmes/{{ suggested.slug }}"><span class="meta"><span class="pill">Programme</span> {{ suggested.days|length }} days</span><strong>{{ suggested.name }}</strong><p>{{ suggested.summary }}</p></a>
+    {% endif %}
+    {% endfor %}
+
+    {% if persona %}
+    <a class="tile" href="/personality"><span class="meta">{{ icon('spark') }} Your personality</span><strong>{{ persona.headline|join(' · ') }}</strong><p>See what your traits mean and how to work with them.</p></a>
+    {% else %}
+    <a class="tile" href="/personality" style="background:var(--moss-soft);border-color:transparent"><span class="meta">{{ icon('spark') }} 5 min</span><strong>Discover your personality traits</strong><p>A Big Five questionnaire to help you understand yourself.</p></a>
+    {% endif %}
+
+    <a class="tile" href="/companion" style="background:var(--surface-2);border-color:transparent">
+      <span class="meta">{{ icon('companion') }} Companion</span>
+      <strong>Something on your mind?</strong>
+      <p>Think out loud with an AI companion that listens first.</p>
+    </a>
+  </div>
+</div>
+{% endblock %}

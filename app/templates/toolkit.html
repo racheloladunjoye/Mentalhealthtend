@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from "_art.html" import art %}
+{% block title %}Toolkit{% endblock %}
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Wellbeing toolkit</div><h1>Tools for right now</h1><p>Short, practical exercises. Most take under five minutes.</p></div></header>
+{% if helps.works %}
+<section style="margin-bottom:32px">
+  <h2>What's worked for you</h2>
+  <div class="grid grid-3">
+    {% for t in helps.works[:3] %}
+    <a class="tile" href="/toolkit/{{ t.slug }}" style="background:var(--moss-soft);border-color:transparent">
+      <div class="tile-art">{{ art(content.TOOLS_BY_SLUG[t.slug].category) }}</div>
+      <span class="meta"><span class="badge-works">Works for you</span> {{ content.TOOLS_BY_SLUG[t.slug].minutes }} min</span>
+      <strong>{{ t.name }}</strong><p>Stress down {{ t.avg_drop }} points on average ({{ t.n }} sessions).</p></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% if for_you %}
+<section style="margin-bottom:32px">
+  <h2>Picked for you</h2>
+  <div class="grid grid-3">
+    {% for t in for_you %}
+    <a class="tile" href="/toolkit/{{ t.slug }}" style="background:var(--moss-soft);border-color:transparent"><div class="tile-art">{{ art(t.category) }}</div><span class="meta"><span class="pill">{{ t.category }}</span> {{ t.minutes }} min</span><strong>{{ t.name }}</strong><p>{{ t.summary }}</p></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% set cats = tools|map(attribute='category')|unique|list %}
+{% for cat in cats %}
+<section style="margin-bottom:28px">
+  <h2>{{ cat }}</h2>
+  <div class="grid grid-3">
+    {% for t in tools if t.category == cat %}
+    {% set e = effects.get(t.slug) %}
+    <a class="tile" href="/toolkit/{{ t.slug }}"><div class="tile-art">{{ art(t.category) }}</div><span class="meta">{{ t.minutes }} min{% if counts.get(t.slug) %} · used {{ counts[t.slug] }}×{% endif %}{% if e and e.works %} <span class="badge-works">Works for you</span>{% endif %}</span><strong>{{ t.name }}</strong><p>{{ t.summary }}</p>
+      {% if e %}<p class="small muted" style="margin-top:4px">Your stress: {{ e.avg_before }} → {{ e.avg_after }}{% if e.n > 1 %} on average{% endif %}</p>{% endif %}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Personality questionnaire{% endblock %}
+{% block content %}
+<div class="prose-wrap">
+  <a href="/personality" class="small">← Personality</a>
+  <header class="page-head" style="margin-top:8px">
+    <div>
+      <div class="eyebrow">50 statements · about 5 minutes</div>
+      <h1>How well does each one describe you?</h1>
+      <p>Describe yourself as you generally are now — not as you wish to be. There are no right or wrong answers.</p>
+    </div>
+  </header>
+  {% if missing %}<div class="alert error" role="alert">Please answer every statement — number {{ missing }} was left blank.</div>{% endif %}
+  <div class="quiz-progress" data-quiz-progress hidden><div class="row between small"><span data-quiz-label></span><span class="muted" data-quiz-count></span></div><div class="bar"><i data-quiz-bar style="width:0%"></i></div></div>
+  <form method="post" action="/personality" data-quiz>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for i, item in questions %}{% set text = item[2] %}
+    <fieldset class="likert card" data-q="{{ i }}">
+      <legend><span class="muted small">{{ i + 1 }}.</span> I {{ text[0]|lower }}{{ text[1:] }}</legend>
+      <div class="likert-opts">
+        {% for v, label in scale %}
+        <label><input type="radio" name="q{{ i }}" value="{{ v }}" required><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <div class="row between" style="margin-top:20px">
+      <button type="button" class="btn btn-ghost" data-quiz-back hidden>Back</button>
+      <button type="button" class="btn btn-primary" data-quiz-next hidden>Next</button>
+      <button type="submit" class="btn btn-primary" data-quiz-submit style="margin-left:auto">See my results</button>
+    </div>
+  </form>
+  <p class="small muted" style="margin-top:20px">Statements from the public-domain International Personality Item Pool (IPIP). Only your five trait scores are saved — not your individual answers.</p>
+</div>
+{% endblock %}

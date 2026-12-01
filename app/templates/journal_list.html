@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}{% from "_art.html" import art %}
+{% block title %}Journal{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><div class="eyebrow">Private · encrypted</div><h1>Journal</h1><p>Only you can read these.</p></div>
+  <a class="btn btn-primary" href="/journal/new">New entry</a>
+</header>
+<div class="grid grid-3" style="margin-bottom:24px">
+  {% for k, (label, desc) in content.JOURNAL_KINDS.items() if k != 'free' %}
+  <a class="tile" href="/journal/new?kind={{ k }}"><strong>{{ label }}</strong><p>{{ desc }}</p></a>
+  {% endfor %}
+</div>
+<form method="get" action="/journal" class="row" style="margin-bottom:20px" role="search">
+  <label for="q" class="sr-only">Search your journal</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search your entries" style="max-width:360px">
+  <select name="kind" aria-label="Entry type" style="max-width:200px"><option value="">All types</option>{% for k, (label, _) in content.JOURNAL_KINDS.items() %}<option value="{{ k }}" {% if k == kind %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+  {% if q or kind %}<a href="/journal" class="small">Clear</a>{% endif %}
+</form>
+{% if entries %}
+<div class="stack" style="gap:12px">
+  {% for e in entries %}
+  <a class="entry-card" href="/journal/{{ e.id }}">
+    <span class="small muted">{{ e.created_at|nicedate }} · {{ content.JOURNAL_KINDS[e.kind][0] }}</span>
+    <h3>{{ e.title or e.prompt or 'Untitled entry' }}</h3>
+    <p>{{ e.body|replace('## ', '') }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% elif total %}
+<div class="empty card"><h3>No entries match</h3><p>Try a different word.</p></div>
+{% else %}
+<div class="empty card"><div class="art-sm">{{ art('sprout') }}</div><h3>Your first page is waiting</h3><p>Write freely, or start from a prompt. There's no wrong way to do this.</p><a class="btn btn-primary" href="/journal/new?kind=prompt">Try a guided prompt</a></div>
+{% endif %}
+{% endblock %}

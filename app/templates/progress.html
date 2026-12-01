@@ -1,0 +1,95 @@
+{% extends "base.html" %}{% from "_macros.html" import chart %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Insights</div><h1>Your progress</h1><p>Patterns, not verdicts. Every week counts, including the hard ones.</p></div></header>
+
+<div class="grid grid-3" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px">
+  <div class="card"><div class="stat"><b>{{ counts.checkins }}</b><span>check-ins</span></div></div>
+  <div class="card"><div class="stat"><b>{{ counts.journal }}</b><span>journal entries</span></div></div>
+  <div class="card"><div class="stat"><b>{{ counts.tools }}</b><span>exercises done</span></div></div>
+  <div class="card"><div class="stat"><b>{{ counts.goal_days }}</b><span>goal check-offs</span></div></div>
+</div>
+
+<div class="grid dash">
+  <div class="stack">
+    <section class="card" aria-labelledby="helps-h">
+      <div class="card-head"><h2 id="helps-h">What helps you</h2><a class="card-link" href="/toolkit">Toolkit</a></div>
+      {% if helps.tools %}
+      {% if helps.overall and helps.overall.n >= 2 %}
+      <p class="serif" style="font-size:1.12rem">Across {{ helps.overall.n }} rated exercises, your stress went from {{ helps.overall.avg_before }} to {{ helps.overall.avg_after }} on average, and eased in {{ helps.overall.improved }} of them.</p>
+      {% endif %}
+      <div class="stack" style="gap:16px">
+        {% for t in helps.tools %}
+        {% set lo = [t.avg_before, t.avg_after]|min %}{% set hi = [t.avg_before, t.avg_after]|max %}
+        <div class="helps-row">
+          <div><a href="/toolkit/{{ t.slug }}"><strong>{{ t.name }}</strong></a> {% if t.works %}<span class="badge-works">Works for you</span>{% endif %}
+            <div class="small muted">{{ t.text }}</div></div>
+          <span class="small muted" aria-hidden="true">{{ t.avg_before }} → {{ t.avg_after }}</span>
+          <div class="helps-bar" aria-hidden="true"><i style="left:{{ lo * 10 }}%;width:{{ [ (hi - lo) * 10, 1.5 ]|max }}%"></i></div>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="small muted" style="margin:14px 0 0">Based on how stressed you said you felt just before and just after each exercise (0 = calm, 10 = very stressed). It shows how you felt in the moment, not a lasting effect.</p>
+      {% else %}
+      <p class="muted">Rate your stress before and after a <a href="/toolkit">toolkit exercise</a>. It takes two taps, and after a few sessions Tend will show you what actually helps you.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Mood over {{ days }} days</h2>
+        {% if plan.insight_days < 30 %}<a class="card-link" href="/plans">Longer history with Premium</a>
+        {% else %}<nav class="row" aria-label="Range" style="gap:4px">{% for r in [7, 30, 90] %}<a class="btn btn-sm {{ 'btn-primary' if r == days else 'btn-quiet' }}" href="/progress?range={{ r }}" {% if r == days %}aria-current="true"{% endif %}>{{ r }}d</a>{% endfor %}</nav>{% endif %}</div>
+      {{ chart(series) }}
+    </section>
+    <section class="card">
+      <h2>Patterns worth noticing</h2>
+      {% if month.count and month.patterns %}
+      <ul class="list">{% for p in month.patterns %}<li>{{ p.text }} <span class="small muted">({{ p.n }} check-ins)</span></li>{% endfor %}</ul>
+      <p class="small muted" style="margin:12px 0 0">These are associations in your own check-ins, not causes. Lots of things change together.</p>
+      {% elif month.count %}
+      <p class="muted">Keep tagging what's going on in your check-ins. Once a tag appears a few times, Tend can show whether your mood tends to differ on those days.</p>
+      {% else %}
+      <p class="muted">Check in for a few days and patterns will start to appear here.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>Feelings you've named most</h2>
+      {% if month.count and month.top_emotions %}
+      <div class="stack" style="gap:10px">
+        {% set mx = month.top_emotions[0][1] %}
+        {% for e, n in month.top_emotions %}
+        <div><div class="row between small"><span>{{ e }}</span><span class="muted">{{ n }}</span></div><div class="bar"><i style="width:{{ (100 * n / mx)|round|int }}%"></i></div></div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="muted">Choose feelings during check-ins to see them here.</p>{% endif %}
+    </section>
+  </div>
+  <div class="stack">
+    <section class="card moss">
+      <div class="eyebrow">This week</div>
+      {% if week.count %}
+      <p class="serif" style="font-size:1.15rem">You checked in on {{ week.checkin_days }} of 7 days. Average mood {{ week.avg_mood }}/5{% if week.avg_stress is not none %}, stress {{ week.avg_stress }}/10{% endif %}.</p>
+      {% if week.top_emotions %}<p class="muted" style="margin:0">Most present: {{ week.top_emotions[:3]|map('first')|join(', ') }}.</p>{% endif %}
+      {% else %}<p class="serif" style="font-size:1.15rem;margin:0">A quiet week so far. Whenever you're ready, a check-in takes a minute.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>Milestones</h2>
+      {% if milestones %}<div class="chips">{% for m in milestones %}<span class="pill">{{ m }}</span>{% endfor %}</div>{% else %}<p class="muted small">Your first milestones are close.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>What you've practised</h2>
+      {% if tools %}
+      <table class="simple"><tbody>{% for t in tools %}<tr><td>{{ content.TOOLS_BY_SLUG[t.tool_slug].name if t.tool_slug in content.TOOLS_BY_SLUG else t.tool_slug }}</td><td class="muted">{{ t.c }}×</td><td class="muted small">{% if t.h %}helped {{ t.h }}×{% endif %}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="muted small">Try a <a href="/toolkit">toolkit exercise</a> — they're short.</p>{% endif %}
+    </section>
+    {% if goals %}
+    <section class="card">
+      <h2>Goal consistency</h2>
+      {% for g in goals %}<div style="margin-bottom:10px"><div class="row between small"><span>{{ g.title }}</span><span class="muted">{{ g.done_week }}/{{ g.weekly_target }}</span></div><div class="bar"><i style="width:{{ g.pct }}%"></i></div></div>{% endfor %}
+    </section>
+    {% endif %}
+    {% for p, done in enrolments %}
+    <a class="tile" href="/programmes/{{ p.slug }}"><strong>{{ p.name }}</strong><div class="bar"><i style="width:{{ (100 * done|length / p.days|length)|round|int }}%"></i></div><span class="small muted">{{ done|length }}/{{ p.days|length }} days</span></a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

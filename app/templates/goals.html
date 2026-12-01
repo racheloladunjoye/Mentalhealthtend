@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}{% from "_art.html" import art %}
+{% block title %}Goals & programmes{% endblock %}
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Growth</div><h1>Goals & programmes</h1><p>Small, repeatable steps. Progress resets each Monday — no guilt carried over.</p></div></header>
+{% if error == 'limit' %}<div class="alert sun">The {{ plan.name }} plan includes up to {{ plan.goals_max }} active goals. Archive one, or see <a href="/plans">Premium</a>.</div>{% endif %}
+<div class="grid dash">
+  <section class="card">
+    <div class="card-head"><h2>This week's goals</h2></div>
+    {% if goals %}
+    <ul class="list">
+      {% for g in goals %}
+      <li class="goal">
+        <form method="post" action="/goals/{{ g.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/goals">
+          <button class="tick {{ 'on' if g.done_today }}" aria-pressed="{{ 'true' if g.done_today else 'false' }}" aria-label="Mark “{{ g.title }}” done today">{{ icon('check') }}</button></form>
+        <div>
+          <div>{{ g.title }} {% if g.area %}<span class="pill sun">{{ content.FOCUS_AREAS[g.area] }}</span>{% endif %}</div>
+          <div class="bar" style="margin-top:6px"><i style="width:{{ g.pct }}%"></i></div>
+          <div class="small muted" style="margin-top:4px">{{ g.done_week }} of {{ g.weekly_target }} this week{% if g.done_week >= g.weekly_target %} — lovely work{% endif %}</div>
+        </div>
+        <form method="post" action="/goals/{{ g.id }}/archive" data-confirm="Archive this goal?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linklike small">Archive</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty"><div class="art-sm">{{ art('sprout') }}</div><h3>No goals yet</h3><p>Try something small enough that you'd do it on a hard day.</p></div>
+    {% endif %}
+    <hr class="divider">
+    <form method="post" action="/goals">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="field"><label for="gt">Add a goal</label><input id="gt" name="title" type="text" maxlength="120" placeholder="e.g. Ten minutes outside before work" required></div>
+      <div class="grid grid-2">
+        <div class="field"><label for="wt">Times per week</label><select id="wt" name="weekly_target">{% for n in range(1, 8) %}<option value="{{ n }}" {% if n == 3 %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="ga">Area <span class="muted">(optional)</span></label><select id="ga" name="area"><option value="">—</option>{% for k, v in content.FOCUS_AREAS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Add goal</button>
+    </form>
+  </section>
+  <section class="stack">
+    <h2 style="margin:0">Guided programmes</h2>
+    {% for p in programmes %}
+    {% set done = enrol.get(p.slug) %}
+    <a class="tile" href="/programmes/{{ p.slug }}">
+      <div class="tile-art">{{ art({'stress': 'Breathing', 'confidence': 'Self-talk', 'sleep': 'Sleep'}.get(p.area, '')) }}</div>
+      <span class="meta"><span class="pill {{ 'clay' if p.tier == 'premium' }}">{{ 'Premium' if p.tier == 'premium' else 'Free' }}</span> {{ p.days|length }} days</span>
+      <strong>{{ p.name }}</strong><p>{{ p.summary }}</p>
+      {% if done is not none %}<div class="bar"><i style="width:{{ (100 * done|length / p.days|length)|round|int }}%"></i></div><span class="small muted">{{ done|length }}/{{ p.days|length }} complete</span>{% endif %}
+    </a>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

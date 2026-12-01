@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_macros.html" import logo %}
+{% block title %}Privacy notice{% endblock %}
+{% macro body() %}
+<div class="prose-wrap">
+  <div class="alert sun small"><strong>Draft for legal review.</strong> This plain-English notice describes how the software is built. It must be reviewed by a qualified data-protection adviser, completed with the operating company's details, and supported by a DPIA before Tend is offered to the public.</div>
+  <h1>Privacy, in plain English</h1>
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Account:</strong> your email, a hashed password, the name you'd like us to use, and your country (for crisis resources).</li>
+    <li><strong>Wellbeing information you choose to add:</strong> check-ins, journal entries, goals, companion conversations, and things you ask the companion to remember.</li>
+    <li>We don't ask for your date of birth, gender, diagnoses or location beyond country.</li>
+  </ul>
+  <h2>Why, and our legal basis</h2>
+  <p>Wellbeing information is special category data under UK GDPR. We process it only with your <strong>explicit consent</strong> (Article 9(2)(a)), given when you create your account, to provide the service to you. You can withdraw consent at any time by deleting your account.</p>
+  <h2>How we protect it</h2>
+  <ul>
+    <li>Journal entries, check-in notes, conversations and memories are encrypted before being stored.</li>
+    <li>All traffic is encrypted in transit (HTTPS). Sessions use secure, HttpOnly cookies.</li>
+    <li>No advertising trackers, no third-party analytics, no third-party fonts.</li>
+  </ul>
+  <h2>The AI companion</h2>
+  <p>When you message the companion, your message, recent conversation, your stated preferences and approved memories are sent to our AI provider (Anthropic) to generate a reply. Under our commercial terms the provider does not use this data to train its models. We never use your entries or conversations to train AI.</p>
+  <h2>What we never do</h2>
+  <ul><li>Sell your data.</li><li>Share individual data with employers, universities or insurers.</li><li>Use your private content for advertising.</li></ul>
+  <h2>Your rights</h2>
+  <p>You can download all your data, change anything, choose how long conversations are kept, and permanently delete your account from <a href="/settings">Settings</a>. You can also complain to the Information Commissioner's Office (ico.org.uk).</p>
+  <h2>Safety records</h2>
+  <p>If our safety check detects that you may be in crisis, we record only the type of concern and the time — never the words — so we can improve our safety features.</p>
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block bare %}<div class="landing"><nav class="landing-nav"><a href="/" class="logo">{{ logo() }} Tend</a></nav><main id="main">{{ body() }}</main></div>{% endblock %}

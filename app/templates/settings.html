@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% set focus = user.focus_areas|fromjson %}{% set acts = user.activities|fromjson %}
+<header class="page-head"><div><div class="eyebrow">You're in control</div><h1>Settings & privacy</h1></div><a class="btn btn-ghost btn-sm" href="/plans">Plan: {{ content.PLANS[user.plan].name }}</a></header>
+{% if saved == 'chats' %}<div class="alert">All conversations deleted.</div>{% elif saved %}<div class="alert">Saved.</div>{% endif %}
+{% if error == 'password' %}<div class="alert error">That password wasn't right, so nothing was deleted.</div>{% endif %}
+<div class="grid dash">
+  <form method="post" action="/settings" class="card">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Personalisation</h2>
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="{{ user.display_name }}" maxlength="40"></div>
+    <div class="field"><span class="label">Focus areas</span><div class="chips">{% for k, label in content.FOCUS_AREAS.items() %}<label class="chip"><input type="checkbox" name="focus" value="{{ k }}" {% if k in focus %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></div>
+    <div class="field"><label for="goals">What you're working towards <span class="muted">(shared with the companion)</span></label><textarea id="goals" name="goals" rows="3">{{ (user.goals_text|fromjson)|join('\n') }}</textarea></div>
+    <div class="field"><span class="label">Companion style</span><div class="option-cards">{% for k, (label, desc) in content.COMM_STYLES.items() %}<label class="option"><input type="radio" name="comm_style" value="{{ k }}" {% if k == user.comm_style %}checked{% endif %}><div><strong>{{ label }}</strong><small>{{ desc }}</small></div></label>{% endfor %}</div></div>
+    <div class="field"><span class="label">What helps you</span><div class="chips">{% for k, label in content.ACTIVITIES.items() %}<label class="chip"><input type="checkbox" name="activities" value="{{ k }}" {% if k in acts %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></div>
+    <div class="field"><label for="region">Country (for support lines)</label><select id="region" name="region">{% for k, v in regions.items() %}<option value="{{ k }}" {% if k == user.region %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    <h2 id="privacy" style="margin-top:28px">Privacy</h2>
+    <div class="field"><label for="ret">Keep companion conversations for</label>
+      <select id="ret" name="chat_retention_days">{% for v, l in [(7,'7 days'),(30,'30 days'),(90,'90 days'),(0,'Until I delete them')] %}<option value="{{ v }}" {% if v == user.chat_retention_days %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <span class="hint">Older conversations are permanently deleted automatically.</span></div>
+    <button class="btn btn-primary" type="submit">Save changes</button>
+  </form>
+
+  <div class="stack">
+    <section class="card">
+      <h2>What the companion remembers</h2>
+      <p class="small muted">Only items you add. Removing one takes effect immediately.</p>
+      <ul class="list small">{% for m in memories %}<li class="row between" style="flex-wrap:nowrap"><span>{{ m.text }}</span><form method="post" action="/memories/{{ m.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/settings"><button class="linklike">Forget</button></form></li>{% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul>
+      <form method="post" action="/memories" class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/settings"><label for="m" class="sr-only">Add</label><input id="m" name="text" type="text" maxlength="280" placeholder="Add something"><button class="btn btn-ghost btn-sm">Add</button></form>
+    </section>
+    <section class="card">
+      <h2>Your data</h2>
+      <p class="small muted">Download everything you've stored in Tend, in a readable format.</p>
+      <a class="btn btn-ghost btn-sm" href="/settings/export">Download my data (JSON)</a>
+      <hr class="divider">
+      <form method="post" action="/settings/delete-chats" data-confirm="Delete all companion conversations permanently?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-ghost btn-sm">Delete all conversations</button></form>
+    </section>
+    <section class="card" id="danger" style="border-color:color-mix(in srgb,var(--danger) 35%,var(--line))">
+      <h2>Delete account</h2>
+      <p class="small">This permanently deletes your account and everything in it — check-ins, journal, conversations, goals. It can't be undone.</p>
+      <form method="post" action="/settings/delete-account" data-confirm="Permanently delete your account and all data? This cannot be undone.">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="field"><label for="dpw">Confirm your password</label><input id="dpw" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-danger btn-sm">Delete everything</button>
+      </form>
+    </section>
+    <p class="small muted"><a href="/privacy">Privacy notice</a> · <a href="/terms">Terms</a></p>
+  </div>
+</div>
+{% endblock %}

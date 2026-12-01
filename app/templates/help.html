@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import logo, support_box %}
+{% block title %}Get help now{% endblock %}
+{% macro body() %}
+<div class="prose-wrap">
+  <div class="eyebrow">Support, right now</div>
+  <h1>If you need help now</h1>
+  <p class="muted">Tend is a wellbeing tool, not an emergency service. If you are in danger or might act on thoughts of harming yourself or someone else, please contact emergency services or one of these services straight away.</p>
+  {{ support_box(res, "Talk to someone now") }}
+  <form method="get" action="/help" class="row" style="margin-bottom:28px">
+    <label for="region" class="label">Show support for</label>
+    <select id="region" name="region" style="max-width:240px">{% for k, v in regions.items() %}<option value="{{ k }}" {% if k == selected %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+  </form>
+  <div class="card soft">
+    <h2>If you're worried, but not in immediate danger</h2>
+    <ul>
+      <li>Speak to your GP or primary care doctor — they can talk through options including talking therapies.</li>
+      <li>In England you can refer yourself to NHS Talking Therapies without a GP.</li>
+      <li>Tell someone you trust how you're really doing. You don't have to explain everything.</li>
+      <li>If you're under 18, Childline (UK) is free on 0800 1111.</li>
+    </ul>
+  </div>
+  <p class="small muted" style="margin-top:20px">Numbers are checked regularly, but services can change. If a number doesn't work, call your local emergency number.</p>
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block bare %}<div class="landing"><nav class="landing-nav"><a href="/" class="logo">{{ logo() }} Tend</a></nav><main id="main">{{ body() }}</main></div>{% endblock %}

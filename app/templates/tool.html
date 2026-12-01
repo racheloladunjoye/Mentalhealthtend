@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_art.html" import art %}
+{% block title %}{{ tool.name }}{% endblock %}
+{% block content %}
+<a href="/toolkit" class="small">← Toolkit</a>
+<header class="page-head" style="margin-top:8px"><div><div class="eyebrow">{{ tool.category }} · {{ tool.minutes }} min</div><h1>{{ tool.name }}</h1><p>{{ tool.summary }}</p></div></header>
+<div class="tool-art">{{ art(tool.category) }}</div>
+<section class="card tool-stage" data-tool>
+  <script type="application/json" data-tool-json>{{ tool|tojson }}</script>
+  <div data-stage>
+    {% if tool.about %}<p class="muted" style="max-width:520px;margin:0 auto 24px">{{ tool.about }}</p>{% endif %}
+    {% if effect %}<p class="small" style="margin:0 auto 20px">{% if effect.works %}<span class="badge-works">Works for you</span> {% endif %}{{ effect.text }}</p>{% endif %}
+    <button class="btn btn-primary" data-start>Begin</button>
+    <noscript><p>This exercise needs JavaScript to guide you step by step.</p></noscript>
+  </div>
+</section>
+<p class="small muted" style="margin-top:16px">If an exercise makes you feel worse — dizzy, panicky or distressed — stop, breathe normally and do something grounding. <a href="/help">Support is here</a> if you need it.</p>
+{% endblock %}

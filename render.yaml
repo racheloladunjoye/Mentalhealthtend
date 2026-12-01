@@ -1,0 +1,23 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+# Free tier: the filesystem is temporary, so the SQLite database resets when the
+# service restarts or redeploys. Fine for a shared prototype; use Postgres or a
+# persistent disk before real users.
+services:
+  - type: web
+    name: tend
+    runtime: python
+    plan: free
+    buildCommand: pip install --only-binary=:all: -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /help
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: TEND_ENV
+        value: production
+      - key: TEND_DEMO_MODE
+        value: "1"
+      - key: TEND_ENCRYPTION_KEY
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false

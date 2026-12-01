@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Plans{% endblock %}
+{% block content %}
+<header class="page-head"><div><div class="eyebrow">Plans</div><h1>Support that grows with you</h1><p>The essentials stay free, always — including crisis resources.</p></div></header>
+<div class="alert sun"><strong>Billing isn't connected yet.</strong> Payments will be handled by a regulated provider (Stripe integration point: <code>PLANS</code> entitlements in <code>app/content.py</code> + a checkout/webhook route). No payment can be taken on this page.</div>
+<div class="grid grid-2">
+  <section class="card plan-card">
+    <div class="eyebrow">Free</div><div class="price">£0</div>
+    <ul><li>Daily check-ins & mood history ({{ plans.free.insight_days }}-day insights)</li><li>Full journal with guided prompts</li><li>Core wellbeing toolkit</li><li>{{ plans.free.companion_daily }} companion messages a day</li><li>Up to {{ plans.free.goals_max }} goals · introductory programme</li></ul>
+    {% if user.plan == 'free' %}<span class="pill" style="align-self:flex-start">Your plan</span>{% endif %}
+  </section>
+  <section class="card plan-card" style="border-color:var(--moss)">
+    <div class="eyebrow">Premium</div><div class="price">£7.99<span class="small muted"> / month (indicative)</span></div>
+    <ul><li>Up to {{ plans.premium.companion_daily }} companion messages a day</li><li>Full-year insights and deeper patterns</li><li>All guided programmes</li><li>Unlimited goals</li><li>Supports Tend's free tier for everyone</li></ul>
+    <button class="btn btn-primary" disabled aria-describedby="nb">Coming soon</button><span id="nb" class="small muted">Not yet available — no charge can be made.</span>
+  </section>
+</div>
+<p class="small muted" style="margin-top:20px">For universities and employers: organisation plans will only ever show anonymised, aggregate engagement — never anyone's individual data.</p>
+{% endblock %}

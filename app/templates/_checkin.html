@@ -1,0 +1,33 @@
+{# Check-in form. Expects: next, compact (bool) #}
+<form method="post" action="/mood" class="checkin">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <fieldset style="border:0;padding:0;margin:0 0 18px">
+    <legend class="label" style="margin-bottom:10px">How are you feeling right now?</legend>
+    <div class="mood-picker">
+      {% for v, label in content.MOOD_LABELS.items() %}
+      <label class="mood-opt" style="--c: var(--m{{ v }})"><input type="radio" name="mood" value="{{ v }}" required><span><i></i>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <details class="more" {% if not compact %}open{% endif %}>
+    <summary>Add feelings, stress and what's going on</summary>
+    <div style="padding-top:12px">
+      <div class="field">
+        <span class="label">Which feelings are here?</span>
+        <div class="chips">{% for e in content.EMOTIONS.pleasant + content.EMOTIONS.unpleasant %}<label class="chip"><input type="checkbox" name="emotions" value="{{ e }}"><span>{{ e }}</span></label>{% endfor %}</div>
+      </div>
+      <div class="grid grid-2">
+        <div class="field"><label for="stress-{{ next }}">Stress <output data-for="stress-{{ next }}">5</output>/10</label><input id="stress-{{ next }}" type="range" name="stress" min="0" max="10" value="5" data-output><div class="range-row"><span>Calm</span><span>Very stressed</span></div></div>
+        <div class="field"><label for="energy-{{ next }}">Energy <output data-for="energy-{{ next }}">3</output>/5</label><input id="energy-{{ next }}" type="range" name="energy" min="1" max="5" value="3" data-output><div class="range-row"><span>Drained</span><span>Energised</span></div></div>
+      </div>
+      <div class="field">
+        <span class="label">What might be playing a part?</span>
+        <div class="chips">{% for t in content.TAGS %}<label class="chip"><input type="checkbox" name="tags" value="{{ t }}"><span>{{ t }}</span></label>{% endfor %}</div>
+        <input type="text" name="custom_tag" placeholder="Something else? (optional)" maxlength="24" style="max-width:280px;margin-top:6px">
+      </div>
+      <div class="field"><label for="note-{{ next }}">A few words about today <span class="muted">(optional, private)</span></label><textarea id="note-{{ next }}" name="note" rows="3" maxlength="2000"></textarea></div>
+    </div>
+  </details>
+  <button class="btn {{ 'btn-light' if compact else 'btn-primary' }}" type="submit" style="margin-top:12px">Save check-in</button>
+</form>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Companion{% endblock %}
+{% block content %}
+<div class="chat-shell" data-chat data-conversation="{{ current.id if current else '' }}">
+  <aside class="chat-side">
+    <a href="/companion" class="btn btn-primary btn-sm">New conversation</a>
+    <div>
+      <div class="eyebrow">Conversations</div>
+      <nav class="conv-list" aria-label="Conversations">
+        {% for c in convs %}<a href="/companion?c={{ c.id }}" {% if current and current.id == c.id %}aria-current="true"{% endif %}>{{ c.title_enc|decrypt }}</a>
+        {% else %}<p class="small muted">Nothing yet.</p>{% endfor %}
+      </nav>
+      <p class="small muted">Kept for {{ user.chat_retention_days ~ ' days' if user.chat_retention_days else 'until you delete them' }}. <a href="/settings#privacy">Change</a></p>
+    </div>
+    <div class="card soft" style="padding:16px">
+      <div class="eyebrow">Things Tend remembers</div>
+      <p class="small muted" style="margin-bottom:8px">Only what you add here. Nothing else carries between conversations.</p>
+      <ul class="list small">
+        {% for m in memories %}
+        <li class="row between" style="padding:6px 0;flex-wrap:nowrap"><span>{{ m.text }}</span>
+          <form method="post" action="/memories/{{ m.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/companion{{ '?c=%d'|format(current.id) if current else '' }}"><button class="linklike" aria-label="Forget: {{ m.text }}">Forget</button></form></li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="/memories" style="margin-top:8px">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/companion{{ '?c=%d'|format(current.id) if current else '' }}">
+        <label for="mem" class="sr-only">Add something to remember</label>
+        <input id="mem" name="text" type="text" maxlength="280" placeholder="e.g. I'm a night-shift nurse">
+      </form>
+    </div>
+    {% if current %}
+    <form method="post" action="/companion/{{ current.id }}/delete" data-confirm="Delete this conversation permanently?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-quiet btn-sm" type="submit">Delete this conversation</button></form>
+    {% endif %}
+  </aside>
+
+  <section class="chat" aria-label="Conversation with Tend">
+    <div class="chat-log" data-log aria-live="polite">
+      {% if not msgs %}
+      <div class="chat-welcome" data-welcome>
+        <div class="eyebrow">Your companion</div>
+        <h2>What's on your mind, {{ user.display_name }}?</h2>
+        <p class="muted">I'm an AI, here to listen and help you think things through. I'm not a therapist and can't help in an emergency — for that, use <a href="/help">Need help now</a>.</p>
+        {% if not configured %}<div class="alert sun small">The AI service isn't connected on this server yet (no API key configured). You can still write messages — they'll be saved — and safety resources will still appear when needed.</div>{% endif %}
+        <div class="starters">{% for s in starters %}<button type="button" data-starter>{{ s }}</button>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {% for m in msgs %}<div class="msg {{ m.role }}">{{ m.content }}</div>{% endfor %}
+    </div>
+    <form class="composer" data-composer>
+      <label for="msg" class="sr-only">Message</label>
+      <textarea id="msg" rows="1" maxlength="4000" placeholder="Write as much or as little as you like…" required></textarea>
+      <button class="btn btn-primary" type="submit" aria-label="Send">{{ icon('send') }}</button>
+    </form>
+    <div class="chat-foot"><span data-usage>{{ used }}/{{ limit }} messages today</span> · AI can make mistakes. Not a substitute for professional care.</div>
+  </section>
+</div>
+{% endblock %}

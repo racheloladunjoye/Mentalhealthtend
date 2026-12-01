@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% from "_macros.html" import logo %}{% from "_art.html" import art %}
+{% block title %}Getting to know you{% endblock %}
+{% block bare %}
+<main id="main" class="onb" data-onboarding>
+  <div class="row between"><span class="logo">{{ logo() }} Tend</span><span class="small muted" data-step-label>Step 1 of 5</span></div>
+  <div class="onb-progress" aria-hidden="true"><i data-progress></i></div>
+  <form method="post" action="/onboarding">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+    <section class="onb-step active" data-step>
+      <div class="tool-art">{{ art('morning') }}</div>
+      <div class="eyebrow">Hi {{ user.display_name }}</div>
+      <h1>What would you like a hand with?</h1>
+      <p class="muted">Choose as many as feel right. This only shapes your suggestions — you can change it any time, or skip.</p>
+      <div class="chips">
+        {% for k, label in content.FOCUS_AREAS.items() %}
+        <label class="chip lg"><input type="checkbox" name="focus" value="{{ k }}"><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="onb-step" data-step>
+      <h1>Anything you're working towards?</h1>
+      <p class="muted">In your own words, one per line. Small is good — “walk at lunch three times a week”, “be kinder to myself after mistakes”. We'll turn them into gentle goals you can track.</p>
+      <div class="field"><label for="goals" class="sr-only">Your goals</label><textarea id="goals" name="goals" rows="5" placeholder="e.g. Get to bed before midnight&#10;Take a proper lunch break"></textarea></div>
+    </section>
+
+    <section class="onb-step" data-step>
+      <h1>How should your companion talk with you?</h1>
+      <p class="muted">The AI companion will adapt its tone.</p>
+      <div class="option-cards">
+        {% for k, (label, desc) in content.COMM_STYLES.items() %}
+        <label class="option"><input type="radio" name="comm_style" value="{{ k }}" {% if loop.first %}checked{% endif %}><div><strong>{{ label }}</strong><small>{{ desc }}</small></div></label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="onb-step" data-step>
+      <h1>What tends to help you?</h1>
+      <p class="muted">We'll lean on these first.</p>
+      <div class="chips">
+        {% for k, label in content.ACTIVITIES.items() %}
+        <label class="chip lg"><input type="checkbox" name="activities" value="{{ k }}"><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="onb-step" data-step>
+      <h1>Where are you based?</h1>
+      <p class="muted">Only so we can show the right support lines if you ever need them. Country only — nothing more precise.</p>
+      <div class="field"><label for="region" class="sr-only">Country</label>
+        <select id="region" name="region">{% for k, v in regions.items() %}<option value="{{ k }}" {% if k == 'GB' %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      </div>
+      <div class="alert sun small">Tend isn't an emergency service. If you're ever in crisis, the “Need help now?” link is on every page.</div>
+    </section>
+
+    <div class="onb-nav">
+      <button type="button" class="btn btn-ghost" data-back hidden>Back</button>
+      <div class="row" style="margin-left:auto">
+        <button type="submit" class="btn btn-quiet" data-skip-all>Skip for now</button>
+        <button type="button" class="btn btn-primary" data-next>Continue</button>
+        <button type="submit" class="btn btn-primary" data-finish hidden>Take me to Tend</button>
+      </div>
+    </div>
+  </form>
+</main>
+{% endblock %}

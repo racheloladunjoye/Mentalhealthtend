@@ -1,0 +1,110 @@
+{#
+  Tend illustration set — original, drawn as inline SVG.
+  Style: calm layered landscapes, botanical line work, simple celestial motifs.
+  Colours come from --art-* tokens (app.css), so every piece adapts to dark mode.
+  All art is decorative (aria-hidden); meaning is always carried by text.
+#}
+
+{% macro _leaf(x, y, dx, dy) -%}
+<path class="a-leaf" d="M{{ x }} {{ y }} q {{ dx * 0.2 - dy * 0.35 }} {{ dy * 0.2 + dx * 0.35 }} {{ dx }} {{ dy }} q {{ -dx * 0.8 + dy * 0.35 }} {{ -dy * 0.8 - dx * 0.35 }} {{ -dx }} {{ -dy }}z"/>
+{%- endmacro %}
+
+{% macro art(name, cls="") -%}
+{%- if name == 'hero' -%}
+<svg class="art {{ cls }}" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" width="400" height="400"/>
+  <circle class="a-sun" cx="286" cy="128" r="58"/>
+  <circle class="a-sun-halo" cx="286" cy="128" r="84"/>
+  <path class="a-h1" d="M0 246 C 70 206 132 212 204 238 S 332 222 400 196 V400 H0Z"/>
+  <path class="a-h2" d="M0 288 C 88 252 162 268 242 290 S 360 278 400 262 V400 H0Z"/>
+  <path class="a-h3" d="M0 330 C 82 304 170 318 252 334 S 362 324 400 314 V400 H0Z"/>
+  <path class="a-h4" d="M0 372 C 102 352 200 362 292 372 S 372 366 400 360 V400 H0Z"/>
+  <g class="a-water"><path d="M232 352h46"/><path d="M300 360h30"/><path d="M190 364h22"/></g>
+  <path class="a-stem" d="M58 400 C 60 344 68 304 90 262"/>
+  {{ _leaf(62, 352, -26, -20) }}{{ _leaf(66, 326, 24, -18) }}{{ _leaf(74, 298, -22, -22) }}{{ _leaf(84, 276, 20, -20) }}
+  <path class="a-stem" d="M104 400 C 104 368 110 346 124 326"/>
+  {{ _leaf(106, 372, 20, -14) }}{{ _leaf(112, 350, -18, -16) }}
+</svg>
+{%- elif name in ('morning', 'afternoon', 'evening') -%}
+<svg class="art {{ cls }}" viewBox="0 0 600 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  <rect class="{{ 'a-eve' if name == 'evening' else 'a-sky' }}" width="600" height="170"/>
+  {%- if name == 'morning' %}
+  <circle class="a-sun-halo" cx="468" cy="112" r="58"/><circle class="a-sun" cx="468" cy="112" r="36"/>
+  {%- elif name == 'afternoon' %}
+  <circle class="a-sun-halo" cx="430" cy="54" r="44"/><circle class="a-sun" cx="430" cy="54" r="26"/>
+  {%- else %}
+  <circle class="a-moon" cx="462" cy="52" r="24"/><circle class="a-eve" cx="473" cy="45" r="21"/>
+  <g class="a-star"><circle cx="390" cy="36" r="1.8"/><circle cx="520" cy="28" r="1.5"/><circle cx="548" cy="70" r="1.8"/><circle cx="410" cy="78" r="1.2"/><circle cx="350" cy="58" r="1.4"/></g>
+  {%- endif %}
+  <path class="a-h1" d="M0 112 C 120 82 222 96 322 112 S 500 88 600 98 V170 H0Z"/>
+  <path class="a-h2" d="M0 132 C 140 112 262 126 382 138 S 540 120 600 126 V170 H0Z"/>
+  <path class="a-h3" d="M0 152 C 160 140 302 146 442 154 S 560 146 600 148 V170 H0Z"/>
+</svg>
+{%- elif name == 'sprout' -%}
+<svg class="art {{ cls }}" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+  <circle class="a-sun" cx="86" cy="28" r="12"/>
+  <ellipse class="a-h1" cx="60" cy="88" rx="44" ry="8"/>
+  <path class="a-stem" d="M60 88 C 60 72 58 60 62 44"/>
+  {{ _leaf(60, 68, -22, -12) }}{{ _leaf(61, 56, 22, -14) }}{{ _leaf(62, 46, -8, -16) }}
+</svg>
+{%- elif name == 'constellation' -%}
+<svg class="art {{ cls }}" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-eve" width="400" height="170"/>
+  <g class="a-star"><circle cx="40" cy="30" r="1.4"/><circle cx="350" cy="24" r="1.6"/><circle cx="372" cy="120" r="1.2"/><circle cx="24" cy="130" r="1.5"/><circle cx="300" cy="150" r="1.2"/></g>
+  <g class="a-thread"><path d="M200 30 L276 82 L248 140 L152 140 L124 82 Z"/><path d="M200 30 L248 140 M276 82 L152 140 M124 82 L248 140"/></g>
+  <circle class="a-node" cx="200" cy="30" r="8"/><circle class="a-node" cx="276" cy="82" r="10"/><circle class="a-node" cx="248" cy="140" r="7"/>
+  <circle class="a-node" cx="152" cy="140" r="9"/><circle class="a-node" cx="124" cy="82" r="6"/>
+</svg>
+{%- elif name == 'Breathing' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <g class="a-ring"><circle cx="80" cy="40" r="46"/><circle cx="80" cy="40" r="34"/><circle cx="80" cy="40" r="23"/></g>
+  <circle class="a-h3" cx="80" cy="40" r="12"/>
+</svg>
+{%- elif name == 'Grounding' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <path class="a-h1" d="M-60 66 H0 C 50 58 110 60 160 64 H220 V80 H-60Z"/>
+  <ellipse class="a-h4" cx="80" cy="64" rx="26" ry="9"/><ellipse class="a-h3" cx="80" cy="50" rx="19" ry="7.5"/>
+  <ellipse class="a-h2" cx="80" cy="38" rx="12" ry="6"/><ellipse class="a-sun" cx="80" cy="29" rx="6" ry="4"/>
+</svg>
+{%- elif name == 'Mindfulness' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <circle class="a-sun" cx="108" cy="30" r="14"/>
+  <path class="a-h1" d="M-60 70 H0 C 60 62 100 66 160 62 H220 V80 H-60Z"/>
+  <path class="a-stem" d="M72 80 C 72 62 70 48 76 30"/>
+  {{ _leaf(72, 62, -20, -10) }}{{ _leaf(72, 50, 18, -12) }}{{ _leaf(75, 36, -10, -14) }}
+</svg>
+{%- elif name == 'Sleep' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-eve" x="-60" width="280" height="80"/>
+  <circle class="a-moon" cx="104" cy="28" r="13"/><circle class="a-eve" cx="110" cy="24" r="11"/>
+  <g class="a-star"><circle cx="40" cy="18" r="1.4"/><circle cx="66" cy="34" r="1.1"/><circle cx="134" cy="46" r="1.3"/><circle cx="24" cy="40" r="1"/></g>
+  <path class="a-h2" d="M-60 60 H0 C 40 50 90 56 160 52 H220 V80 H-60Z"/><path class="a-h3" d="M-60 72 H0 C 60 64 110 70 160 68 H220 V80 H-60Z"/>
+</svg>
+{%- elif name == 'Self-talk' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <circle class="a-h2 a-blend" cx="68" cy="40" r="24"/><circle class="a-sun a-blend" cx="92" cy="40" r="24"/>
+</svg>
+{%- elif name == 'Anxiety' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <g class="a-wave"><path class="w3" d="M-90 26 Q -70 16 -50 26 T -10 26 T 30 26 T 70 26 T 110 26 T 150 26 T 190 26 T 230 26"/>
+  <path class="w2" d="M-90 42 Q -70 34 -50 42 T -10 42 T 30 42 T 70 42 T 110 42 T 150 42 T 190 42 T 230 42"/>
+  <path class="w1" d="M-90 58 Q -70 53 -50 58 T -10 58 T 30 58 T 70 58 T 110 58 T 150 58 T 190 58 T 230 58"/></g>
+</svg>
+{%- elif name == 'Emotional regulation' -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/>
+  <circle class="a-sun-halo" cx="80" cy="60" r="34"/><circle class="a-sun" cx="80" cy="60" r="20"/>
+  <rect class="a-h2" x="-60" y="58" width="280" height="22"/>
+  <g class="a-water"><path d="M40 66h26"/><path d="M92 70h34"/><path d="M60 74h18"/></g>
+</svg>
+{%- else -%}
+<svg class="art {{ cls }}" viewBox="-40 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="a-sky" x="-60" width="280" height="80"/><path class="a-h1" d="M-60 56 H0 C 50 44 110 50 160 46 H220 V80 H-60Z"/><path class="a-h2" d="M-60 68 H0 C 60 60 110 66 160 62 H220 V80 H-60Z"/>
+</svg>
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}{% from "_art.html" import art %}
+{% block title %}Personality{% endblock %}
+{% block content %}
+{% if not latest %}
+<div class="prose-wrap">
+  <header class="page-head"><div><div class="eyebrow">Know yourself</div><h1>Your personality traits</h1>
+    <p>A short questionnaire based on the Big Five — the most widely researched model of personality in psychology.</p></div></header>
+  <section class="card moss">
+    <div class="feature-art">{{ art('constellation') }}</div>
+    <h2>Five traits, each a spectrum</h2>
+    <p class="muted">Nobody is one "type". The Big Five describes where you tend to sit on five scales — and every point on each scale has its own strengths.</p>
+    <div class="grid grid-2" style="margin:18px 0">
+      {% for t in personality.TRAIT_ORDER %}{% set info = personality.TRAITS[t] %}
+      <div><strong>{{ info.name }}</strong><div class="small muted">{{ info.low }} ↔ {{ info.high }}</div></div>
+      {% endfor %}
+    </div>
+    <a class="btn btn-primary" href="/personality/test">Start — about 5 minutes</a>
+  </section>
+  <ul class="small muted" style="margin-top:20px">
+    <li>This is for self-reflection. It isn't a clinical assessment or diagnosis, and it can't tell you who you are — only how you described yourself today.</li>
+    <li>Only your five scores are saved. You choose whether the companion can use them, and you can delete them any time.</li>
+  </ul>
+</div>
+{% else %}
+<header class="page-head">
+  <div><div class="eyebrow">Your personality · {{ latest.created_at|nicedate }}</div><h1>{{ latest.headline|join(' · ') }}</h1>
+    <p>Where you tend to sit on each of the Big Five traits, based on your answers.</p></div>
+  <a class="btn btn-ghost" href="/personality/test">Retake</a>
+</header>
+<div class="tool-art" style="height:120px">{{ art('constellation') }}</div>
+{% if new %}<div class="alert">Here are your results. Read them as a starting point for reflection — you know yourself best.</div>{% endif %}
+<div class="grid dash">
+  <div class="stack">
+    {% for t in latest.traits %}
+    <section class="card trait">
+      <div class="row between" style="align-items:baseline"><h2 style="margin:0">{{ t.name }}</h2><span class="small muted">{{ t.subtitle }}</span></div>
+      <div class="spectrum" role="img" aria-label="{{ t.name }}: {{ t.value }} out of 100, between {{ t.low|lower }} and {{ t.high|lower }}">
+        <div class="spectrum-track"><i style="left:{{ t.value }}%"></i></div>
+        <div class="row between small muted"><span>{{ t.low }}</span><span>{{ t.high }}</span></div>
+      </div>
+      <p>{{ t.desc }}</p>
+      <div class="grid grid-2 small">
+        <div><div class="eyebrow">Strengths</div>{{ t.strength }}</div>
+        <div><div class="eyebrow">Worth knowing</div>{{ t.care }}</div>
+      </div>
+      <div class="row" style="margin-top:14px;gap:8px">{% for label, href in t.try %}<a class="btn btn-ghost btn-sm" href="{{ href }}">{{ label }}</a>{% endfor %}</div>
+    </section>
+    {% endfor %}
+  </div>
+  <div class="stack">
+    <section class="card">
+      <h2>Use with your companion</h2>
+      <p class="small muted">If you allow it, the AI companion can take your traits into account — for example, giving a more introverted person room to reflect. It's never used to label you.</p>
+      <form method="post" action="/personality/share">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="share" value="{{ '0' if latest.shared else '1' }}">
+        <button class="btn {{ 'btn-ghost' if latest.shared else 'btn-primary' }} btn-sm">{{ 'Stop sharing with companion' if latest.shared else 'Share with companion' }}</button>
+      </form>
+      <p class="small" style="margin:10px 0 0">{{ 'Currently shared.' if latest.shared else 'Currently private — not shared.' }}</p>
+    </section>
+    <section class="card soft">
+      <h3>Reading your results</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>Scores show where you placed yourself on each scale, from 0 to 100. They aren't compared with other people.</li>
+        <li>No end of a scale is better. Each comes with its own strengths.</li>
+        <li>Traits are fairly stable but not fixed — they shift with life, age and circumstance.</li>
+        <li>This is self-reflection, not a diagnosis.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Reflect on it</h2>
+      <p class="small muted">Did anything surprise you? Writing about it can be revealing.</p>
+      <a class="btn btn-ghost btn-sm" href="/journal/new?kind=prompt&area=self_awareness">Write a reflection</a>
+    </section>
+    {% if history %}
+    <section class="card">
+      <h2>Earlier results</h2>
+      <ul class="list small">
+        {% for h in history %}
+        <li><div class="row between"><strong>{{ h.created_at|nicedate }}</strong>
+          <form method="post" action="/personality/{{ h.id }}/delete" data-confirm="Delete this earlier result?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linklike">Delete</button></form></div>
+          <div class="muted">{% for t in personality.TRAIT_ORDER %}{{ personality.TRAITS[t].name }} {{ h.scores[t] }}{{ ' · ' if not loop.last }}{% endfor %}</div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    <form method="post" action="/personality/{{ latest.id }}/delete" data-confirm="Delete these results? This can't be undone."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-quiet btn-sm">Delete these results</button></form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

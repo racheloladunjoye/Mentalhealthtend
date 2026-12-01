@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit entry' if entry else 'New entry' }}{% endblock %}
+{% block content %}
+<div class="prose-wrap">
+  <header class="page-head">
+    <div><a href="/journal" class="small">← Journal</a><h1 style="margin-top:8px">{{ 'Edit entry' if entry else content.JOURNAL_KINDS[kind][0] }}</h1></div>
+  </header>
+  {% if not entry %}
+  <nav class="chips" aria-label="Entry type" style="margin-bottom:20px">
+    {% for k, (label, _) in content.JOURNAL_KINDS.items() %}<a class="btn btn-sm {{ 'btn-primary' if k == kind else 'btn-ghost' }}" href="/journal/new?kind={{ k }}">{{ label }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  <form method="post" action="{{ '/journal/%d'|format(entry.id) if entry else '/journal' }}" class="card" data-draft="{{ 'journal-edit-%d'|format(entry.id) if entry else 'journal-new-' ~ kind }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <div class="field"><label for="title" class="sr-only">Title</label><input id="title" name="title" type="text" placeholder="Title (optional)" value="{{ entry.title if entry else '' }}" maxlength="140" style="font-family:var(--serif);font-size:1.3rem;border:0;padding:4px 0;background:transparent;box-shadow:none"></div>
+
+    {% if not entry and kind == 'prompt' %}
+    <div class="card soft" style="margin-bottom:18px;padding:18px">
+      <div class="row between"><span class="eyebrow" style="margin:0">Prompt</span><button type="button" class="btn btn-quiet btn-sm" data-shuffle>Another prompt</button></div>
+      <p class="serif" style="font-size:1.2rem;margin:6px 0 0" data-prompt-text>{{ prompts[0] }}</p>
+      <input type="hidden" name="prompt" value="{{ prompts[0] }}" data-prompt-input>
+      <script type="application/json" data-prompts>{{ prompts|tojson }}</script>
+    </div>
+    {% endif %}
+
+    {% if not entry and kind == 'thought_record' %}
+    <p class="muted small">A thought record helps you slow down a difficult thought and look at it from a few angles. Fill in what's useful.</p>
+    {% for key, label, hint in [('situation','What happened?','Where were you, who was there, what was going on?'),('thought','What went through your mind?','The automatic thought, in its own words.'),('feelings','What did you feel, and how strongly?','e.g. anxious 70%, embarrassed 40%'),('evidence_for','What supports the thought?',''),('evidence_against','What doesn\'t fit with it?','Things you might be overlooking.'),('balanced','A more balanced way to see it','Not forced positivity — just fairer.')] %}
+    <div class="field"><label for="{{ key }}">{{ label }}</label>{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}<textarea id="{{ key }}" name="{{ key }}" rows="3"></textarea></div>
+    {% endfor %}
+    {% elif not entry and kind == 'gratitude' %}
+    <p class="muted small">Three things — big, small or very small. A warm drink counts.</p>
+    {% for i in [1,2,3] %}<div class="field"><label for="g{{ i }}" class="sr-only">Thing {{ i }}</label><input id="g{{ i }}" name="g{{ i }}" type="text" placeholder="{{ i }}." maxlength="300"></div>{% endfor %}
+    <div class="field"><label for="body">Anything else? <span class="muted">(optional)</span></label><textarea id="body" name="body" rows="4"></textarea></div>
+    {% else %}
+    {% if not entry and kind == 'reflection' %}<p class="muted small">What went well? What was hard? What do you want to carry into tomorrow — or leave behind?</p>{% endif %}
+    <div class="field"><label for="body" class="sr-only">Entry</label><textarea id="body" name="body" class="writing" placeholder="Start writing…" required>{{ entry.body if entry else '' }}</textarea></div>
+    {% endif %}
+
+    <div class="row between" style="margin-top:12px">
+      <span class="kbd-hint" data-draft-status>Drafts are kept in this browser tab until you save.</span>
+      <button class="btn btn-primary" type="submit">Save entry</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

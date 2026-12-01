@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="prose-wrap">
+<a href="/goals" class="small">← Goals & programmes</a>
+<header class="page-head" style="margin-top:8px"><div><div class="eyebrow">{{ p.days|length }}-day programme · {{ content.FOCUS_AREAS[p.area] }}</div><h1>{{ p.name }}</h1><p>{{ p.summary }} Go at your own pace — days don't expire.</p></div></header>
+{% if not enrolled %}
+<div class="card soft" style="margin-bottom:24px">
+  {% if allowed %}
+  <form method="post" action="/programmes/{{ p.slug }}/enrol"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-primary">Start this programme</button></form>
+  {% else %}
+  <p style="margin:0 0 12px">This programme is part of Premium.</p><a class="btn btn-primary" href="/plans">See plans</a>
+  {% endif %}
+</div>
+{% else %}
+<div class="bar" style="margin-bottom:24px"><i style="width:{{ (100 * done|length / p.days|length)|round|int }}%"></i></div>
+{% endif %}
+<ol class="list" style="list-style:none">
+  {% for title, desc, href in p.days %}
+  <li id="day-{{ loop.index0 }}" class="goal">
+    {% if enrolled %}
+    <form method="post" action="/programmes/{{ p.slug }}/day/{{ loop.index0 }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="tick {{ 'on' if loop.index0 in done }}" aria-pressed="{{ 'true' if loop.index0 in done else 'false' }}" aria-label="Mark day {{ loop.index }} complete">{{ icon('check') }}</button></form>
+    {% else %}<span class="tick" aria-hidden="true"></span>{% endif %}
+    <div><div class="small muted">Day {{ loop.index }}</div><strong>{{ title }}</strong><p class="small" style="margin:2px 0 0">{{ desc }}</p></div>
+    {% if href and enrolled %}<a class="btn btn-ghost btn-sm" href="{{ href }}">Open</a>{% else %}<span></span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+</div>
+{% endblock %}

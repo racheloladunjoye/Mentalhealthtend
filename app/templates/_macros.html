@@ -1,0 +1,46 @@
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'home' %}<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>
+{%- elif name == 'mood' %}<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/>
+{%- elif name == 'journal' %}<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>
+{%- elif name == 'companion' %}<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>
+{%- elif name == 'toolkit' %}<path d="M12 21c-4-3-7-6.5-7-10a7 7 0 0 1 14 0c0 3.5-3 7-7 10z"/><path d="M12 7v6M9 10h6"/>
+{%- elif name == 'goals' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
+{%- elif name == 'progress' %}<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/>
+{%- elif name == 'settings' %}<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+{%- elif name == 'heart' %}<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>
+{%- elif name == 'spark' %}<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>
+{%- elif name == 'check' %}<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.4"/>
+{%- elif name == 'leaf' %}<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>
+{%- elif name == 'send' %}<path d="M4 12l16-8-6 16-2.5-6.5z"/>
+{%- endif %}
+</svg>
+{%- endmacro %}
+
+{% macro logo() -%}
+<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="leaf" d="M16 4c7 3 10 9 8 16-2 5-6 8-8 8s-6-3-8-8C6 13 9 7 16 4z"/><path class="stem" d="M16 28V12" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+{%- endmacro %}
+
+{% macro mood_color(m) -%}var(--m{{ (m|round|int) if m else 3 }}){%- endmacro %}
+
+{% macro support_box(res, heading="You don't have to handle this alone") -%}
+<section class="support" role="alert" aria-live="assertive">
+  <h2>{{ heading }}</h2>
+  <p>If you're in immediate danger or might act on thoughts of harming yourself, call <strong>{{ res.emergency }}</strong> now. Otherwise, these free services can talk with you right now:</p>
+  <div class="lines">
+    {% for name, how, desc, href in res.lines %}
+    <a class="line" href="{{ href }}"><div><strong>{{ name }}</strong><span>{{ desc }}</span></div><b>{{ how }}</b></a>
+    {% endfor %}
+  </div>
+  <p class="small muted" style="margin:0">Showing resources for {{ res.region }}. <a href="/help">Other countries &amp; more support</a></p>
+</section>
+{%- endmacro %}
+
+{% macro chart(series, id="chart") -%}
+{% set has = series|selectattr('mood')|list %}
+{% if has|length >= 2 %}
+<svg class="chart" data-series='{{ series|tojson }}' role="img" aria-label="Mood over the last {{ series|length }} days. {{ has|length }} days with check-ins."></svg>
+{% else %}
+<div class="chart-empty"><div><strong>Your mood line will appear here</strong><br><span class="small">Check in on two or more days to see how things move over time.</span></div></div>
+{% endif %}
+{%- endmacro %}

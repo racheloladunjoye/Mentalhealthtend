@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import logo %}{% from "_art.html" import art %}
+{% block title %}{{ 'Create your account' if mode == 'register' else 'Sign in' }}{% endblock %}
+{% block bare %}
+<div class="auth-wrap">
+  <main id="main" class="auth-panel">
+    <a href="/" class="logo" style="margin-bottom:40px">{{ logo() }} Tend</a>
+    {% if mode == 'register' %}
+      <h1>Create your space</h1>
+      <p class="muted">Free to start. Takes about a minute.</p>
+    {% else %}
+      <h1>Welcome back</h1>
+      <p class="muted">Good to see you.</p>
+    {% endif %}
+    {% if errors %}<div class="alert error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    <form method="post" action="/{{ mode }}" novalidate>
+      {% if mode == 'register' %}
+      <div class="field"><label for="name">What should we call you?</label><input id="name" name="name" type="text" autocomplete="given-name" value="{{ values.name or '' }}" required maxlength="40"><span class="hint">A first name or nickname is perfect.</span></div>
+      {% endif %}
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" value="{{ values.email or '' }}" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required minlength="{{ 10 if mode == 'register' else 1 }}">{% if mode == 'register' %}<span class="hint">At least 10 characters. A short phrase works well.</span>{% endif %}</div>
+      {% if mode == 'register' %}
+      <label class="check"><input type="checkbox" name="age" required> <span>I'm 18 or over.</span></label>
+      <label class="check"><input type="checkbox" name="consent_terms" required> <span>I agree to the <a href="/terms" target="_blank">terms</a> and have read the <a href="/privacy" target="_blank">privacy notice</a>.</span></label>
+      <label class="check"><input type="checkbox" name="consent_wellbeing" required> <span>I explicitly consent to Tend storing information about my mood and wellbeing so it can support me. I can withdraw this at any time by deleting my account.</span></label>
+      <p class="small muted">Tend is a wellbeing tool, not a medical or emergency service.</p>
+      {% endif %}
+      <button class="btn btn-primary" type="submit" style="width:100%;margin-top:8px">{{ 'Create account' if mode == 'register' else 'Sign in' }}</button>
+    </form>
+    <p class="small" style="margin-top:22px;text-align:center">
+      {% if mode == 'register' %}Already have an account? <a href="/login">Sign in</a>{% else %}New to Tend? <a href="/register">Create an account</a>{% endif %}
+    </p>
+    <p class="small muted" style="text-align:center"><a href="/help">Need help right now?</a></p>
+  </main>
+  <aside class="auth-side" aria-hidden="true">
+    <div class="art-wrap">{{ art('hero') }}</div>
+    <div class="quote"><blockquote>“You don't have to fix everything today. Noticing is a beginning.”</blockquote>
+    <span class="muted">Tend</span></div>
+  </aside>
+</div>
+{% endblock %}

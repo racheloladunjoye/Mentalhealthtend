@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import support_box %}
+{% block title %}{{ e.title or 'Journal entry' }}{% endblock %}
+{% block content %}
+<article class="prose-wrap">
+  <a href="/journal" class="small">← Journal</a>
+  {% if support %}<div style="margin-top:16px">{{ support_box(crisis, "Thank you for writing this down") }}</div>
+  {% elif saved %}<div class="alert" style="margin-top:16px">Saved. <a href="/companion">Want to talk it through?</a></div>{% endif %}
+  <header style="margin:16px 0 24px">
+    <div class="eyebrow">{{ e.created_at|nicedate }} · {{ content.JOURNAL_KINDS[e.kind][0] }}</div>
+    <h1>{{ e.title or e.prompt or 'Untitled entry' }}</h1>
+    {% if e.prompt and e.title %}<p class="muted serif">{{ e.prompt }}</p>{% endif %}
+  </header>
+  <div class="card">
+    {% for block in e.body.split('\n\n') %}
+      {% if block.startswith('## ') %}{% set lines = block.split('\n', 1) %}<h3 style="margin-top:12px">{{ lines[0][3:] }}</h3><p class="prose">{{ lines[1] if lines|length > 1 }}</p>
+      {% else %}<p class="prose">{{ block }}</p>{% endif %}
+    {% endfor %}
+  </div>
+  <div class="row" style="margin-top:20px">
+    <a class="btn btn-ghost btn-sm" href="/journal/{{ e.id }}/edit">Edit</a>
+    <form method="post" action="/journal/{{ e.id }}/delete" data-confirm="Delete this entry permanently?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-quiet btn-sm" type="submit">Delete</button></form>
+  </div>
+</article>
+{% endblock %}

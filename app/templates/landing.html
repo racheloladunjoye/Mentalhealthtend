@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_macros.html" import logo %}{% from "_art.html" import art %}
+{% block title %}A calmer relationship with your own mind{% endblock %}
+{% block bare %}
+<div class="landing">
+  <nav class="landing-nav">
+    <a href="/" class="logo">{{ logo() }} Tend</a>
+    <div class="row"><a href="/login" class="btn btn-quiet">Sign in</a><a href="/register" class="btn btn-primary">Get started</a></div>
+  </nav>
+  <main id="main">
+    {% if request.query_params.get('deleted') %}<div class="alert">Your account and all of your data have been permanently deleted. Take care of yourself.</div>{% endif %}
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Wellbeing, connected</div>
+        <h1>A calmer relationship with your own mind.</h1>
+        <p class="lead">Check in, write it down, talk it through and find what genuinely helps — in one private space that learns what works for you.</p>
+        <div class="row" style="margin-top:28px"><a href="/register" class="btn btn-primary">Start for free</a><a href="#how" class="btn btn-ghost">How it works</a></div>
+        <p class="small muted" style="margin-top:18px">For adults 18+. Tend supports your wellbeing; it isn't a medical service or a replacement for professional care.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        {{ art('hero') }}
+        <div class="float" style="top:12%;left:8%;width:62%"><div class="eyebrow">This morning</div><strong>Feeling okay, a bit stretched</strong><div class="small muted">stress 6/10 · work, sleep</div></div>
+        <div class="float" style="top:42%;right:7%;width:58%;animation-delay:-2s"><div class="eyebrow">Suggested · 3 min</div><strong>Box breathing</strong><div class="small muted">Your stress was higher today.</div></div>
+        <div class="float" style="bottom:10%;left:12%;width:66%;animation-delay:-4s"><div class="eyebrow">Pattern</div><span class="small">On days you tagged “outdoors”, your mood tended to be higher.</span></div>
+      </div>
+    </section>
+
+    <section id="how" class="features">
+      <div class="feature card"><div class="eyebrow">01 · Notice</div><h3>Check in, in under a minute</h3><p>Mood, feelings, stress and what's going on. Your check-in shapes what Tend suggests next.</p></div>
+      <div class="feature card"><div class="eyebrow">02 · Reflect</div><h3>Write and talk it through</h3><p>A private journal with guided prompts, and an AI companion that helps you untangle thoughts — with clear boundaries.</p></div>
+      <div class="feature card"><div class="eyebrow">03 · Practise</div><h3>Tools that actually help</h3><p>Breathing, grounding, wind-down and self-talk exercises, plus short programmes that fit real life.</p></div>
+    </section>
+
+    <section class="promise">
+      <div><div class="eyebrow">Our privacy promise</div><h2>Your inner life is not a product.</h2><p class="muted">We built Tend for the kind of trust this deserves.</p></div>
+      <ul class="list">
+        <li>Journal entries, notes and conversations are encrypted before they're stored.</li>
+        <li>We never sell your data, and never use your entries to train AI.</li>
+        <li>No ad trackers. Export or delete everything, any time.</li>
+        <li>Crisis support is always one tap away — on every page.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="footer"><span>© Tend</span><span><a href="/help">Crisis support</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></footer>
+</div>
+{% endblock %}

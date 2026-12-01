@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import logo %}
+{% block title %}Something's not right{% endblock %}
+{% macro body() %}
+<div class="empty card">
+  <h1>{{ 'Page not found' if code == 404 else 'Something went wrong' }}</h1>
+  <p>{{ detail if detail and detail != 'Not Found' else "We couldn't find what you were looking for." }}</p>
+  <div class="row" style="justify-content:center"><a class="btn btn-primary" href="/">Go home</a><button type="button" class="btn btn-ghost" data-history-back>Go back</button></div>
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block bare %}<div class="landing"><nav class="landing-nav"><a href="/" class="logo">{{ logo() }} Tend</a></nav><main id="main">{{ body() }}</main></div>{% endblock %}

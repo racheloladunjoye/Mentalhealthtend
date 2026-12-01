@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import logo %}
+{% block title %}Terms{% endblock %}
+{% macro body() %}
+<div class="prose-wrap">
+  <div class="alert sun small"><strong>Draft for legal review.</strong> Placeholder terms describing the product's intended boundaries. Not legal advice; must be replaced by solicitor-reviewed terms before launch.</div>
+  <h1>Terms of use</h1>
+  <h2>What Tend is</h2>
+  <p>Tend is a self-help wellbeing tool for adults aged 18 and over. It offers tracking, journaling, exercises and an AI companion to support reflection.</p>
+  <h2>What Tend is not</h2>
+  <ul>
+    <li>It is not a medical device, and it does not diagnose, treat or cure any condition.</li>
+    <li>It is not therapy, and the AI companion is not a therapist or a person.</li>
+    <li>It is not an emergency service. If you are in crisis, contact emergency services or a crisis line — see <a href="/help">Get help now</a>.</li>
+  </ul>
+  <h2>The AI companion</h2>
+  <p>The companion can make mistakes. Use your own judgement, and talk to a qualified professional about anything affecting your health.</p>
+  <h2>Your content</h2>
+  <p>Your content belongs to you. You give us permission to store and process it only to provide the service to you.</p>
+  <h2>Subscriptions</h2>
+  <p>Premium billing is not yet available. Any future paid plans will be clearly priced, cancellable at any time, and processed by a regulated payment provider.</p>
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block bare %}<div class="landing"><nav class="landing-nav"><a href="/" class="logo">{{ logo() }} Tend</a></nav><main id="main">{{ body() }}</main></div>{% endblock %}
